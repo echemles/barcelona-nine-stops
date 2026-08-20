@@ -406,31 +406,18 @@
 
   @media (prefers-reduced-motion: reduce) { * { transition-duration: .001ms !important; } }
 
-  /* ---- offline precache banner ---- */
+  /* ---- shown only once the whole tour is stored locally ---- */
   .offline {
-    position: sticky; top: 0; z-index: 30;
-    background: var(--card); border-bottom: 2px solid var(--ink);
-    padding: .6rem clamp(1.1rem, 4vw, 2.25rem) .7rem;
+    margin-top: 1.1rem; padding: .8rem 1rem .85rem;
+    border: 2px solid #1E6B34; border-left-width: 5px; border-radius: 0 8px 8px 0;
+    background: #F0F6F1; color: var(--ink-2);
+    font-size: .92rem; max-width: var(--measure); text-wrap: pretty;
   }
-  .offline__bar {
-    height: 6px; background: var(--sunk);
-    border: 1px solid var(--line-hard); border-radius: 4px; overflow: hidden;
-  }
-  .offline__bar i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .25s; }
-  .offline__txt { margin-top: .4rem; font-size: .8rem; color: var(--ink-3); }
-  .offline__txt b { color: var(--ink); font-weight: 700; }
-  .offline.is-done .offline__bar i { background: #1E6B34; }
-  .offline.is-done .offline__txt b { color: #1E6B34; }
+  .offline b { color: #1A5C2C; font-weight: 700; }
+  .offline[hidden] { display: none; }
 </style>
 
-
-  <div class="offline" id="offline" hidden>
-    <div class="offline__bar"><i id="offlineFill"></i></div>
-    <p class="offline__txt"><b id="offlineLabel">Saving the tour to this device</b>
-       <span id="offlineNote">so the audio still plays with no signal</span></p>
-  </div>
-
-  <div class="wrap">
+<div class="wrap">
 
   <header>
     <p class="label">Barcelona · nine stops · about half a day</p>
@@ -818,6 +805,13 @@
 
 
   <p class="colophon">Distances are approximate for each leg; the 18 km total and the travel time come from Google Maps for this exact order of stops. Photographs from <a href="https://unsplash.com/?utm_source=bcn_sightlines&amp;utm_medium=referral">Unsplash</a> and Wikimedia Commons, credited individually.</p>
+
+  <p class="offline" id="offline" hidden>
+    <b>Ready to use offline.</b>
+    <span>Every photograph and all nine narrations are stored on this device — the
+    tour keeps working with no signal.</span>
+  </p>
+
 
 </div>
 
@@ -1343,10 +1337,7 @@
   /* Pull the whole tour — photographs and narration — onto the device up front,
      so a dead spot on Montjuic or in Barceloneta doesn't cost you the audio. */
   (function () {
-    var box   = document.getElementById('offline');
-    var fill  = document.getElementById('offlineFill');
-    var label = document.getElementById('offlineLabel');
-    var note  = document.getElementById('offlineNote');
+    var note = document.getElementById('offline');
     if (!('serviceWorker' in navigator) || !('caches' in window)) return;
 
     navigator.serviceWorker.register('./sw.js').catch(function () {});
@@ -1355,17 +1346,9 @@
     fetch('./assets.json').then(function (r) { return r.json(); }).then(function (list) {
       return caches.open(CACHE).then(function (cache) {
         var done = 0, total = list.length, queue = list.slice();
-        box.hidden = false;
 
         function tick() {
-          done++;
-          fill.style.width = Math.round(done / total * 100) + '%';
-          label.textContent = 'Saving the tour to this device — ' + done + ' of ' + total;
-          if (done === total) {
-            box.classList.add('is-done');
-            label.textContent = 'Ready to use offline';
-            note.textContent = 'all photographs and narration are stored on this device';
-          }
+          if (++done === total && note) { note.hidden = false; }
         }
 
         function next() {
