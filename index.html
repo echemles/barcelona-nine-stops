@@ -1,0 +1,1390 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Barcelona in Nine Stops</title>
+<meta name="description" content="A nine-stop, 18 km route through Barcelona's landmark architecture, with a narrated audio tour at every stop. Works offline.">
+<meta name="theme-color" content="#FCFBF7">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Nine Stops">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600..800&display=swap">
+
+<style>
+  /* =====================================================================
+     Built for reading outdoors. The reference is Barcelona's enamelled
+     street plates: white ground, near-black lettering, one strong accent.
+     Deliberately light-only — a dark render is unreadable in bright sun,
+     so every colour below is painted explicitly and never inverted.
+     ===================================================================== */
+  :root {
+    --paper:      #FCFBF7;
+    --card:       #FFFFFF;
+    --sunk:       #F1EEE6;
+    --ink:        #0F1215;   /* ~18:1 on card  */
+    --ink-2:      #2E343B;   /* ~12:1          */
+    --ink-3:      #565D66;   /*  ~7:1          */
+    --line:       #D5CFC2;
+    --line-hard:  #B9B2A2;
+
+    --accent:     #A32A10;   /* ~7.5:1 on white */
+    --accent-ink: #FFFFFF;
+    --accent-wash:#F9EBE6;
+
+    --display: "Bricolage Grotesque", "Helvetica Neue", Helvetica, sans-serif;
+    --text: "Libre Franklin", "Helvetica Neue", Helvetica, Arial, sans-serif;
+    --measure: 34rem;
+  }
+
+  * { box-sizing: border-box; }
+
+  html { -webkit-text-size-adjust: 100%; }
+
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink-2);
+    font-family: var(--text);
+    font-size: 18px;
+    line-height: 1.62;
+    font-weight: 400;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  p { margin: 0; }
+  img { display: block; max-width: 100%; }
+  strong, b { color: var(--ink); font-weight: 600; }
+  em, i { font-style: italic; }
+
+  a { color: var(--accent); font-weight: 500; text-underline-offset: 2px; }
+  a:focus-visible, button:focus-visible, summary:focus-visible {
+    outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 4px;
+  }
+
+  /* visually hidden, still read aloud — labels for the icon-only buttons */
+  .sr {
+    position: absolute; width: 1px; height: 1px;
+    padding: 0; margin: -1px; overflow: hidden;
+    clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+  }
+
+  .wrap {
+    max-width: 44rem; margin: 0 auto;
+    padding: clamp(2rem, 6vw, 3.75rem) clamp(1.1rem, 4vw, 2.25rem) 4rem;
+  }
+
+  .label {
+    font-size: .78rem; font-weight: 700; letter-spacing: .1em;
+    text-transform: uppercase; color: var(--ink-3); margin: 0;
+  }
+
+  h1 {
+    font-family: var(--display); font-weight: 800;
+    font-size: clamp(2.5rem, 8.5vw, 4rem); line-height: 1.02;
+    letter-spacing: -.025em; color: var(--ink);
+    margin: .6rem 0 0; text-wrap: balance;
+  }
+  .standfirst {
+    margin-top: 1rem; font-size: clamp(1.1rem, 2.4vw, 1.22rem);
+    line-height: 1.55; color: var(--ink-2); max-width: var(--measure);
+  }
+  .standfirst em { color: var(--ink); font-weight: 600; font-style: normal; }
+
+  /* ---- key numbers ---- */
+  .stats {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+    gap: 2px; background: var(--line-hard);
+    border: 2px solid var(--line-hard); border-radius: 8px;
+    overflow: hidden; margin-top: 2rem;
+  }
+  .stats > div { background: var(--card); padding: .85rem 1rem 1rem; }
+  .stats dt {
+    font-size: .72rem; font-weight: 700; letter-spacing: .1em;
+    text-transform: uppercase; color: var(--ink-3);
+  }
+  .stats dd {
+    margin: .3rem 0 0; font-family: var(--display); font-weight: 700;
+    font-size: 1.7rem; line-height: 1; letter-spacing: -.02em;
+    color: var(--ink); font-variant-numeric: tabular-nums;
+  }
+
+  /* ---- map call to action ---- */
+  .cta {
+    margin-top: 1.25rem; display: flex; flex-wrap: wrap; align-items: center; gap: 1rem;
+    padding: 1.15rem 1.2rem; background: var(--card);
+    border: 2px solid var(--ink); border-radius: 10px;
+  }
+  .cta__txt { flex: 1; min-width: 13rem; }
+  .cta__txt p { font-size: .95rem; color: var(--ink-2); }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
+    min-height: 3rem; padding: .7rem 1.15rem;
+    font-family: var(--text); font-size: .88rem; font-weight: 700;
+    letter-spacing: .04em; text-decoration: none; border-radius: 8px;
+    background: var(--accent); color: var(--accent-ink);
+    border: 2px solid var(--accent); cursor: pointer; white-space: nowrap;
+  }
+  .btn:hover { background: #8C2209; border-color: #8C2209; color: #FFF; }
+  .btn svg { width: 1.15rem; height: 1.15rem; flex-shrink: 0; }
+  .btn--ghost { background: var(--card); color: var(--ink); border-color: var(--line-hard); }
+  .btn--ghost:hover { background: var(--sunk); border-color: var(--ink); color: var(--ink); }
+
+  /* ---- route strip ---- */
+  .route { margin: 2.75rem 0 0; padding: 0; list-style: none; }
+
+  .stop { position: relative; padding-left: 4rem; padding-bottom: 1.75rem; }
+  .stop:last-child { padding-bottom: 0; }
+  .stop::before {
+    content: ""; position: absolute; left: 1.28rem; top: .4rem; bottom: 0;
+    width: 3px; background: var(--line-hard);
+  }
+  .stop:last-child::before { display: none; }
+
+  .stop__n {
+    position: absolute; left: 0; top: 0;
+    width: 2.65rem; height: 2.65rem; border-radius: 50%;
+    display: grid; place-items: center; z-index: 1;
+    background: var(--accent); color: var(--accent-ink);
+    font-family: var(--display); font-weight: 700; font-size: .95rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .stop__card {
+    display: flex; gap: 1rem; align-items: center;
+    background: var(--card); border: 2px solid var(--line-hard);
+    border-radius: 10px; padding: .75rem .9rem;
+  }
+  .stop__card img {
+    width: 4rem; height: 4rem; border-radius: 7px; object-fit: cover;
+    flex-shrink: 0; border: 1px solid var(--line);
+  }
+  .stop__t { display: flex; flex-direction: column; gap: .15rem; min-width: 0; }
+  .stop__t h3 {
+    font-family: var(--display); font-weight: 700; font-size: 1.2rem;
+    line-height: 1.15; letter-spacing: -.02em; color: var(--ink);
+    margin: 0; text-wrap: balance;
+  }
+  .stop__t p { font-size: .84rem; font-weight: 500; color: var(--ink-3); }
+
+  .acts { margin-left: auto; flex-shrink: 0; display: flex; align-items: center; gap: .45rem; }
+  .detbtn {
+    min-height: 2.9rem; padding: 0 .9rem;
+    border: 2px solid var(--ink); border-radius: 8px;
+    background: var(--card); color: var(--ink); cursor: pointer;
+    font-family: var(--text); font-size: .78rem; font-weight: 700;
+    letter-spacing: .06em; text-transform: uppercase; white-space: nowrap;
+  }
+  .detbtn:hover { background: var(--ink); color: var(--card); }
+  .dirbtn {
+    display: inline-flex; align-items: center; justify-content: center; gap: .45rem;
+    min-width: 2.9rem; min-height: 2.9rem; padding: 0 .7rem;
+    border: 2px solid var(--line-hard); border-radius: 8px;
+    color: var(--ink-2); text-decoration: none;
+    font-size: .78rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
+  }
+  .dirbtn:hover { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+  .dirbtn svg { width: 1.15rem; height: 1.15rem; flex-shrink: 0; }
+  .dirbtn__label { display: none; }
+  @media (min-width: 40rem) { .dirbtn__label { display: inline; } }
+
+  .stop__next {
+    display: flex; flex-wrap: wrap; align-items: baseline; gap: .55rem;
+    padding: .8rem .2rem .1rem; font-size: .93rem; color: var(--ink-2);
+  }
+  .stop__next b {
+    font-size: .82rem; font-weight: 700; letter-spacing: .03em;
+    color: var(--accent-ink); background: var(--accent);
+    padding: .2rem .5rem; border-radius: 5px; white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  .stop__close {
+    padding: .8rem .2rem .1rem; font-size: .93rem;
+    font-weight: 600; color: var(--ink);
+  }
+
+  /* ---- the two panels under each card: facts and audio script ---- */
+  .panels {
+    display: flex; flex-wrap: wrap; align-items: flex-start;
+    gap: 0 1.4rem; margin-top: .45rem;
+  }
+  .panel { flex: 0 0 auto; }
+  /* an open panel takes the full row so its content is never squeezed */
+  .panel[open] { flex: 1 1 100%; }
+
+  .panel > summary {
+    display: flex; align-items: center; gap: .5rem;
+    width: fit-content; cursor: pointer; list-style: none;
+    padding: .5rem .4rem .5rem .1rem; min-height: 2.5rem;
+    font-size: .8rem; font-weight: 700; letter-spacing: .08em;
+    text-transform: uppercase; color: var(--ink-2);
+  }
+  .panel > summary::-webkit-details-marker { display: none; }
+  .panel > summary::before {
+    content: ""; width: .45rem; height: .45rem; flex-shrink: 0;
+    border-right: 2.5px solid currentColor; border-bottom: 2.5px solid currentColor;
+    transform: rotate(-45deg); transition: transform .18s;
+  }
+  .panel[open] > summary::before { transform: rotate(45deg); }
+  .panel > summary:hover { color: var(--accent); }
+  .panel > summary .dur {
+    font-size: .72rem; font-weight: 700; letter-spacing: .04em;
+    color: var(--accent-ink); background: var(--accent);
+    padding: .15rem .4rem; border-radius: 4px; text-transform: none;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .fact-list {
+    margin: .1rem 0 .5rem; padding: 0 0 0 1.2rem; list-style: none;
+    display: flex; flex-direction: column; gap: .5rem;
+  }
+  .fact-list li {
+    position: relative; font-size: .95rem; color: var(--ink-2);
+    max-width: var(--measure); text-wrap: pretty;
+  }
+  .fact-list li::before {
+    content: ""; position: absolute; left: -1.2rem; top: .62em;
+    width: 6px; height: 6px; border-radius: 50%; background: var(--accent);
+  }
+
+  /* narration script — set for reading aloud, not for skimming */
+  .script {
+    margin: .2rem 0 .6rem;
+    border-left: 4px solid var(--accent);
+    background: var(--card);
+    border-top: 2px solid var(--line-hard);
+    border-right: 2px solid var(--line-hard);
+    border-bottom: 2px solid var(--line-hard);
+    border-radius: 0 9px 9px 0;
+    padding: .9rem 1.1rem 1rem;
+    max-width: var(--measure);
+  }
+  .script p {
+    margin: 0 0 .8rem; font-size: 1.02rem; line-height: 1.62; color: var(--ink);
+    text-wrap: pretty;
+  }
+  .script p:last-child { margin-bottom: 0; }
+  .player { margin: 0 0 .85rem; }
+  .player audio {
+    width: 100%; height: 2.6rem; display: block;
+    border-radius: 7px; background: var(--sunk);
+  }
+
+  .script__meta {
+    font-size: .74rem !important; font-weight: 700; letter-spacing: .06em;
+    text-transform: uppercase; color: var(--ink-3) !important;
+    margin-bottom: .8rem !important; padding-bottom: .6rem;
+    border-bottom: 1px solid var(--line);
+  }
+  .script__meta em { font-style: normal; color: var(--accent); }
+
+  /* ---- modal ---- */
+  dialog.modal {
+    padding: 0; border: 0; background: transparent;
+    width: min(52rem, 94vw); max-width: none; max-height: 92vh; color: var(--ink-2);
+  }
+  dialog.modal::backdrop { background: rgba(15, 18, 21, .62); }
+  .modal__in {
+    display: flex; flex-direction: column; max-height: 92vh; overflow: hidden;
+    background: var(--card); border: 2px solid var(--ink); border-radius: 12px;
+    box-shadow: 0 26px 60px -28px rgba(15, 18, 21, .5);
+  }
+  .modal__head {
+    display: flex; align-items: flex-start; gap: 1rem;
+    padding: 1.15rem 1.25rem 1rem; border-bottom: 2px solid var(--ink); flex-shrink: 0;
+    background: var(--card);
+  }
+  .modal__id { min-width: 0; display: flex; flex-direction: column; gap: .35rem; }
+  .modal__id h2 {
+    font-family: var(--display); font-weight: 800;
+    font-size: clamp(1.5rem, 4vw, 2.05rem); line-height: 1.04;
+    letter-spacing: -.025em; color: var(--ink); margin: 0; text-wrap: balance;
+  }
+  .modal__x {
+    margin-left: auto; flex-shrink: 0;
+    width: 2.9rem; height: 2.9rem; display: grid; place-items: center;
+    border: 2px solid var(--line-hard); border-radius: 8px;
+    background: var(--card); color: var(--ink); cursor: pointer;
+  }
+  .modal__x:hover { background: var(--ink); color: var(--card); border-color: var(--ink); }
+  .modal__x svg { width: 1.15rem; height: 1.15rem; }
+  .modal__scroll { overflow-y: auto; -webkit-overflow-scrolling: touch; background: var(--card); }
+
+  /* ---- article: photographs inline, in the run of the text ---- */
+  .art {
+    padding: 1.4rem clamp(1.15rem, 4vw, 2.5rem) 1.75rem;
+    max-width: 42rem; margin: 0 auto;
+    font-size: 1.02rem; line-height: 1.68; color: var(--ink-2);
+  }
+  .art p { margin: 0 0 1rem; text-wrap: pretty; }
+  .art p.lead { font-size: 1.12rem; color: var(--ink); font-weight: 500; }
+  .art h3 {
+    font-family: var(--display); font-weight: 700; font-size: 1.2rem;
+    letter-spacing: -.015em; color: var(--ink);
+    margin: 1.75rem 0 .6rem; padding-bottom: .35rem;
+    border-bottom: 2px solid var(--line-hard);
+  }
+
+  .art figure.fig {
+    margin: 1.5rem 0 1.6rem;
+    background: var(--sunk);
+    border: 2px solid var(--line-hard); border-radius: 10px; overflow: hidden;
+  }
+  .art figure.fig--lead { margin-top: .2rem; }
+  .art figure.fig img {
+    width: 100%; max-height: 24rem; object-fit: contain; background: var(--sunk);
+  }
+  .art figure.fig figcaption {
+    padding: .7rem .9rem .8rem; font-size: .92rem; line-height: 1.5;
+    color: var(--ink-2); background: var(--card); border-top: 2px solid var(--line-hard);
+  }
+  .art figcaption .cr {
+    display: block; margin-top: .4rem;
+    font-size: .74rem; font-weight: 500; line-height: 1.45; color: var(--ink-3);
+  }
+  .art figcaption a { color: var(--ink-3); text-decoration: underline; }
+  .art figcaption a:hover { color: var(--accent); }
+
+  .spec {
+    margin: 0 0 1.4rem;
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(10.5rem, 1fr));
+    gap: 2px; background: var(--line-hard);
+    border: 2px solid var(--line-hard); border-radius: 8px; overflow: hidden;
+  }
+  .spec > div { background: var(--card); padding: .6rem .75rem .7rem; }
+  .spec dt {
+    font-size: .7rem; font-weight: 700; letter-spacing: .1em;
+    text-transform: uppercase; color: var(--ink-3);
+  }
+  .spec dd { margin: .25rem 0 0; font-size: .92rem; line-height: 1.4; color: var(--ink); font-weight: 500; }
+
+  .saddle {
+    display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .8rem; align-items: baseline;
+    background: var(--accent-wash); border-left: 4px solid var(--accent);
+    padding: .8rem 1rem .85rem; border-radius: 0 7px 7px 0;
+    font-size: .97rem; color: var(--ink-2); margin-top: 1.5rem;
+  }
+  .saddle b {
+    font-size: .74rem; font-weight: 800; letter-spacing: .1em;
+    text-transform: uppercase; color: var(--accent); white-space: nowrap;
+  }
+
+  .modal__foot {
+    display: flex; gap: .6rem; justify-content: flex-end; flex-wrap: wrap;
+    padding: .9rem 1.25rem; border-top: 2px solid var(--ink);
+    flex-shrink: 0; background: var(--card);
+  }
+
+  .colophon {
+    margin-top: 2.75rem; padding-top: 1.3rem; border-top: 2px solid var(--line-hard);
+    font-size: .9rem; color: var(--ink-3); max-width: var(--measure); text-wrap: pretty;
+  }
+  .colophon a { color: var(--ink-3); }
+
+  @media (max-width: 40rem) {
+    body { font-size: 17px; }
+    .stop { padding-left: 3.3rem; }
+    .stop::before { left: 1.05rem; }
+    .stop__n { width: 2.2rem; height: 2.2rem; font-size: .82rem; }
+    .stop__card { flex-wrap: wrap; }
+    .acts { width: 100%; margin-left: 0; }
+    .acts .detbtn { flex: 1; }
+    .spec > div { padding: .55rem .7rem .6rem; }
+    .saddle { grid-template-columns: minmax(0, 1fr); gap: .3rem; }
+    dialog.modal { width: 100vw; max-height: 100vh; }
+    .modal__in { max-height: 100vh; border-radius: 0; border: 0; }
+    .art { padding: 1.1rem 1.05rem 1.4rem; font-size: 1rem; }
+    .art figure.fig img { max-height: 17rem; }
+  }
+
+  @media (prefers-reduced-motion: reduce) { * { transition-duration: .001ms !important; } }
+
+  /* ---- offline precache banner ---- */
+  .offline {
+    position: sticky; top: 0; z-index: 30;
+    background: var(--card); border-bottom: 2px solid var(--ink);
+    padding: .6rem clamp(1.1rem, 4vw, 2.25rem) .7rem;
+  }
+  .offline__bar {
+    height: 6px; background: var(--sunk);
+    border: 1px solid var(--line-hard); border-radius: 4px; overflow: hidden;
+  }
+  .offline__bar i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .25s; }
+  .offline__txt { margin-top: .4rem; font-size: .8rem; color: var(--ink-3); }
+  .offline__txt b { color: var(--ink); font-weight: 700; }
+  .offline.is-done .offline__bar i { background: #1E6B34; }
+  .offline.is-done .offline__txt b { color: #1E6B34; }
+</style>
+
+
+  <div class="offline" id="offline" hidden>
+    <div class="offline__bar"><i id="offlineFill"></i></div>
+    <p class="offline__txt"><b id="offlineLabel">Saving the tour to this device</b>
+       <span id="offlineNote">so the audio still plays with no signal</span></p>
+  </div>
+
+  <div class="wrap">
+
+  <header>
+    <p class="label">Barcelona · nine stops · about half a day</p>
+    <h1>Barcelona in Nine Stops</h1>
+    <p class="standfirst">A route through the buildings that made Barcelona look the way it does — north through the Eixample into Gràcia, across to Montjuïc, down to the sea, then back inland to finish. <em>Nine stops, eighteen kilometres, and no doubling back.</em> Each one opens into a short illustrated article.</p>
+  </header>
+
+  <dl class="stats">
+    <div><dt>Stops</dt><dd>9</dd></div>
+    <div><dt>Distance</dt><dd>18 km</dd></div>
+    <div><dt>Travel time</dt><dd>1 h 05</dd></div>
+    <div><dt>Ends at</dt><dd>Glòries</dd></div>
+  </dl>
+
+  <div class="cta">
+    <div class="cta__txt">
+      <p><strong>All nine stops, in order.</strong> Opens in Google Maps with the whole route ready to go. It is set for driving — switch mode in Maps if you would rather walk parts of it or use public transport.</p>
+    </div>
+    <a class="btn" href="https://www.google.com/maps/dir/?api=1&amp;origin=Casa%20Batll%C3%B3%2C%20Passeig%20de%20Gr%C3%A0cia%2043%2C%20Barcelona&amp;destination=Torre%20Gl%C3%B2ries%2C%20Barcelona&amp;waypoints=La%20Pedrera-Casa%20Mil%C3%A0%2C%20Passeig%20de%20Gr%C3%A0cia%2092%2C%20Barcelona%7CCasa%20de%20les%20Punxes%2C%20Avinguda%20Diagonal%20420%2C%20Barcelona%7CCasa%20Vicens%2C%20Carrer%20de%20les%20Carolines%2020%2C%20Barcelona%7CMuseu%20Nacional%20d%27Art%20de%20Catalunya%2C%20Barcelona%7CMirador%20de%20Colom%2C%20Barcelona%7CPasseig%20de%20Joan%20de%20Borb%C3%B3%2C%20Barcelona%7CPort%20Ol%C3%ADmpic%2C%20Barcelona&amp;travelmode=driving" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 1 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.6"/></svg>
+      Open in Google Maps
+    </a>
+  </div>
+
+
+  <ol class="route">
+
+    <li class="stop">
+      <span class="stop__n">01</span>
+      <div class="stop__card">
+        <img src="./img/thumb-batllo.webp" alt="Casa Batlló and Casa Amatller on Passeig de Gràcia">
+        <div class="stop__t"><h3>Illa de la Discòrdia</h3><p>Passeig de Gràcia 43</p></div>
+        <div class="acts">
+          <button type="button" class="detbtn" data-modal="m01">Details<span class="sr"> about Illa de la Discòrdia</span></button>
+          <a class="dirbtn" href="https://www.google.com/maps/dir/?api=1&amp;destination=Casa%20Batll%C3%B3%2C%20Passeig%20de%20Gr%C3%A0cia%2043%2C%20Barcelona&amp;travelmode=driving" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 1 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.6"/></svg><span class="dirbtn__label">Directions</span><span class="sr">Directions to Illa de la Discòrdia</span></a>
+        </div>
+      </div>
+      <div class="panels">
+        <details class="panel" name="p01">
+          <summary>Quick facts</summary>
+          <ul class="fact-list">
+            <li>The <strong>Block of Discord</strong> — four Modernista houses by rival architects, all remodelled within eight years of each other, deliberately clashing.</li>
+            <li><strong>Casa Batlló</strong> (Gaudí, 1904–06): the scaled roof is usually read as Sant Jordi's dragon, with the balconies as masks or bone.</li>
+            <li><strong>Casa Amatller</strong> (Puig i Cadafalch, 1898–1900): the stepped Flemish gable, built for the chocolate maker Antoni Amatller.</li>
+            <li><strong>Casa Lleó Morera</strong> (Domènech i Montaner, 1902–06) holds the corner. Its ground floor was stripped in the 1940s for a shopfront.</li>
+          </ul>
+        </details>
+        <details class="panel" name="p01">
+          <summary>Audio tour <span class="dur">55s</span></summary>
+          <div class="script">
+            <div class="player">
+              <audio controls preload="none" src="./audio/01.mp3">Your browser cannot play audio. The script is below.</audio>
+            </div>
+            <p class="script__meta">55 seconds &middot; 144 words &middot; voice <em>English expressive narrator</em></p>
+            <p>Look up. You are standing in front of an argument.</p>
+            <p>In the space of eight years, three of Barcelona's most competitive architects rebuilt three houses on this one block, each trying to outdo the neighbours. The city named it the Block of Discord.</p>
+            <p>Start on the left. Casa Amatller, by Puig i Cadafalch. That stepped gable belongs in Amsterdam, not on the Mediterranean. It was built for a chocolate maker.</p>
+            <p>Now slide your eyes right, and everything changes. Casa Batlló. Gaudí took a dull apartment block and drowned it in broken tile and glass. Those balconies? People see masks. Some see skulls. The columns below have knuckles and joints, which is why this is also called the House of Bones.</p>
+            <p>And that roof. Scaled, curved, with a cross driven into its back. It is a dragon, pinned to the skyline of Passeig de Gràcia.</p>
+          </div>
+        </details>
+      </div>
+      <p class="stop__next"><b>0.5 km</b> Passeig de Gràcia, northbound — three blocks</p>
+    </li>
+
+    <li class="stop">
+      <span class="stop__n">02</span>
+      <div class="stop__card">
+        <img src="./img/thumb-pedrera.webp" alt="Casa Milà, La Pedrera">
+        <div class="stop__t"><h3>Casa Milà · La Pedrera</h3><p>Passeig de Gràcia 92</p></div>
+        <div class="acts">
+          <button type="button" class="detbtn" data-modal="m02">Details<span class="sr"> about Casa Milà · La Pedrera</span></button>
+          <a class="dirbtn" href="https://www.google.com/maps/dir/?api=1&amp;destination=La%20Pedrera-Casa%20Mil%C3%A0%2C%20Passeig%20de%20Gr%C3%A0cia%2092%2C%20Barcelona&amp;travelmode=driving" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 1 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.6"/></svg><span class="dirbtn__label">Directions</span><span class="sr">Directions to Casa Milà · La Pedrera</span></a>
+        </div>
+      </div>
+      <div class="panels">
+        <details class="panel" name="p02">
+          <summary>Quick facts</summary>
+          <ul class="fact-list">
+            <li>Gaudí, 1906–12 — his <strong>last secular building</strong> before he gave the rest of his life to the Sagrada Família.</li>
+            <li><em>La Pedrera</em> means &ldquo;the quarry&rdquo;. It started as an insult about the raw stone frontage and stuck.</li>
+            <li>The facade is <strong>self-supporting</strong>, hung on iron beams rather than load-bearing walls — which is why no two floor plans need match.</li>
+            <li>The roof chimneys are known as <em>espanta-bruixes</em>, witch-scarers. UNESCO World Heritage since 1984.</li>
+          </ul>
+        </details>
+        <details class="panel" name="p02">
+          <summary>Audio tour <span class="dur">48s</span></summary>
+          <div class="script">
+            <div class="player">
+              <audio controls preload="none" src="./audio/02.mp3">Your browser cannot play audio. The script is below.</audio>
+            </div>
+            <p class="script__meta">48 seconds &middot; 127 words &middot; voice <em>English expressive narrator</em></p>
+            <p>They hated it.</p>
+            <p>When this was finished in 1912, Barcelona called it La Pedrera. The quarry. It was an insult. The name stuck anyway.</p>
+            <p>Now look at what is actually happening here. There is not a straight line on the front, and there is not a wall either. That entire rippling cliff of limestone hangs off iron beams. It carries nothing. The floors are held up by columns hidden inside.</p>
+            <p>Which meant Gaudí could put rooms wherever he liked. No two floors of this building are the same shape.</p>
+            <p>It was his last ordinary commission. After this he moved onto the Sagrada Família site and never really left.</p>
+            <p>One more thing. Look at the roofline. Those hooded figures are chimneys and stairwells. Barcelona calls them espanta-bruixes. Witch-scarers.</p>
+          </div>
+        </details>
+      </div>
+      <p class="stop__next"><b>0.8 km</b> East on C/ de València → north on Roger de Llúria → Av. Diagonal</p>
+    </li>
+
+    <li class="stop">
+      <span class="stop__n">03</span>
+      <div class="stop__card">
+        <img src="./img/thumb-punxes.webp" alt="Casa de les Punxes on Avinguda Diagonal">
+        <div class="stop__t"><h3>Casa de les Punxes</h3><p>Avinguda Diagonal 420</p></div>
+        <div class="acts">
+          <button type="button" class="detbtn" data-modal="m03">Details<span class="sr"> about Casa de les Punxes</span></button>
+          <a class="dirbtn" href="https://www.google.com/maps/dir/?api=1&amp;destination=Casa%20de%20les%20Punxes%2C%20Avinguda%20Diagonal%20420%2C%20Barcelona&amp;travelmode=driving" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 1 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.6"/></svg><span class="dirbtn__label">Directions</span><span class="sr">Directions to Casa de les Punxes</span></a>
+        </div>
+      </div>
+      <div class="panels">
+        <details class="panel" name="p03">
+          <summary>Quick facts</summary>
+          <ul class="fact-list">
+            <li>Josep Puig i Cadafalch, 1905. Its real name is <strong>Casa Terradas</strong>.</li>
+            <li>Built for the <strong>three Terradas sisters</strong> — three separate houses knitted into one building on a single triangular plot.</li>
+            <li>The six conical turrets give it the nickname &ldquo;house of spikes&rdquo;. The model is a Central European castle, not a Catalan one.</li>
+            <li>It occupies a whole block, which makes it <strong>one of very few free-standing buildings in the Eixample</strong> — you can walk right around it.</li>
+          </ul>
+        </details>
+        <details class="panel" name="p03">
+          <summary>Audio tour <span class="dur">51s</span></summary>
+          <div class="script">
+            <div class="player">
+              <audio controls preload="none" src="./audio/03.mp3">Your browser cannot play audio. The script is below.</audio>
+            </div>
+            <p class="script__meta">51 seconds &middot; 139 words &middot; voice <em>English expressive narrator</em></p>
+            <p>A castle. In the middle of a nineteenth-century grid.</p>
+            <p>Six brick turrets under conical caps. Les punxes, the spikes. It looks airlifted in from Bavaria, and in a sense it was. Puig i Cadafalch was reaching for northern Europe, hard.</p>
+            <p>Here is what most people miss. This is not one house. It is three. Three sisters, each with her own home, her own front door, her own staircase, wrapped in a single facade so it reads as one building.</p>
+            <p>And it works, because it stands on its own island block. Walk around it. You get all four sides, which almost nothing else in this district will give you.</p>
+            <p>Before you go, find the ceramic panel of Sant Jordi. The inscription reads: patron saint of Catalonia, give us back our freedom. It went up under censorship. It is still there.</p>
+          </div>
+        </details>
+      </div>
+      <p class="stop__next"><b>1.5 km</b> West on Av. Diagonal → Gran de Gràcia → C/ de les Carolines</p>
+    </li>
+
+    <li class="stop">
+      <span class="stop__n">04</span>
+      <div class="stop__card">
+        <img src="./img/thumb-vicens.webp" alt="Casa Vicens by Gaudí">
+        <div class="stop__t"><h3>Casa Vicens</h3><p>Carrer de les Carolines 20</p></div>
+        <div class="acts">
+          <button type="button" class="detbtn" data-modal="m04">Details<span class="sr"> about Casa Vicens</span></button>
+          <a class="dirbtn" href="https://www.google.com/maps/dir/?api=1&amp;destination=Casa%20Vicens%2C%20Carrer%20de%20les%20Carolines%2020%2C%20Barcelona&amp;travelmode=driving" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 1 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.6"/></svg><span class="dirbtn__label">Directions</span><span class="sr">Directions to Casa Vicens</span></a>
+        </div>
+      </div>
+      <div class="panels">
+        <details class="panel" name="p04">
+          <summary>Quick facts</summary>
+          <ul class="fact-list">
+            <li>Gaudí's <strong>first major commission</strong>, 1883–85, built when he was around 30 — for a tile and brick manufacturer, Manuel Vicens.</li>
+            <li>Strongly Mudéjar: green and white chequered ceramic, and marigold motifs taken from flowers growing on the plot.</li>
+            <li>It stayed a <strong>private home until 2014</strong> and only opened to the public in 2017.</li>
+            <li>Added to the UNESCO Gaudí listing in 2005. Nothing here looks like the curves he became famous for.</li>
+          </ul>
+        </details>
+        <details class="panel" name="p04">
+          <summary>Audio tour <span class="dur">53s</span></summary>
+          <div class="script">
+            <div class="player">
+              <audio controls preload="none" src="./audio/04.mp3">Your browser cannot play audio. The script is below.</audio>
+            </div>
+            <p class="script__meta">53 seconds &middot; 141 words &middot; voice <em>English expressive narrator</em></p>
+            <p>This is where it all starts.</p>
+            <p>Gaudí was thirty-one. He had built almost nothing. And this — this green and white chequerboard, stacked in flat bands — is his first real house.</p>
+            <p>Notice what is missing. No curves. No melting stone. Nothing you would recognise from the Sagrada Família. Just pattern, laid on hard and flat, everywhere you look.</p>
+            <p>There is a reason. The man who paid for it, Manuel Vicens, manufactured tiles. The house is a showroom. Every surface facing this street is an advertisement.</p>
+            <p>Look for the marigolds worked into the tiles. The story goes that Gaudí found them growing on this plot and copied them straight onto the walls.</p>
+            <p>And here is the strange part. Almost nobody saw this for a hundred and thirty years. It stayed a private home until 2014, and only opened to the public in 2017.</p>
+          </div>
+        </details>
+      </div>
+      <p class="stop__next"><b>6 km</b> Via Augusta → Av. Diagonal → Av. Josep Tarradellas → C/ de Tarragona → Plaça d'Espanya</p>
+    </li>
+
+    <li class="stop">
+      <span class="stop__n">05</span>
+      <div class="stop__card">
+        <img src="./img/thumb-mnac.webp" alt="Palau Nacional, MNAC, on Montjuïc">
+        <div class="stop__t"><h3>Palau Nacional · MNAC</h3><p>Parc de Montjuïc</p></div>
+        <div class="acts">
+          <button type="button" class="detbtn" data-modal="m05">Details<span class="sr"> about Palau Nacional · MNAC</span></button>
+          <a class="dirbtn" href="https://www.google.com/maps/dir/?api=1&amp;destination=Museu%20Nacional%20d%27Art%20de%20Catalunya%2C%20Barcelona&amp;travelmode=driving" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 1 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.6"/></svg><span class="dirbtn__label">Directions</span><span class="sr">Directions to Palau Nacional · MNAC</span></a>
+        </div>
+      </div>
+      <div class="panels">
+        <details class="panel" name="p05">
+          <summary>Quick facts</summary>
+          <ul class="fact-list">
+            <li>Built as the centrepiece of the <strong>1929 International Exposition</strong>, by Enric Catà and Eugenio Cendoya under Pere Domènech i Roura.</li>
+            <li>Holds what is generally considered the <strong>world's finest collection of Romanesque frescoes</strong> — cut from remote Pyrenean churches in the 1920s and reassembled here.</li>
+            <li>The Magic Fountain below it is Carles Buïgas's, also 1929.</li>
+            <li>A museum since 1934; the interior was reworked by Gae Aulenti, who did the same job on the Musée d'Orsay.</li>
+          </ul>
+        </details>
+        <details class="panel" name="p05">
+          <summary>Audio tour <span class="dur">54s</span></summary>
+          <div class="script">
+            <div class="player">
+              <audio controls preload="none" src="./audio/05.mp3">Your browser cannot play audio. The script is below.</audio>
+            </div>
+            <p class="script__meta">54 seconds &middot; 147 words &middot; voice <em>English expressive narrator</em></p>
+            <p>Turn around for a moment. That is the whole city behind you.</p>
+            <p>Now look up at this. It was built for a world's fair, the International Exposition of 1929, and it was never meant to survive it. Most of that fair came down. This did not.</p>
+            <p>Inside is something genuinely extraordinary, and it is not what you would expect from the outside.</p>
+            <p>A thousand years ago, painters covered the walls of tiny stone churches high in the Pyrenees. By the 1920s those churches were crumbling, and dealers were circling.</p>
+            <p>So teams went up and peeled the paintings off the walls. Whole apses. Christ in majesty, staring out with those enormous eyes. They carried them down here and rebuilt curved walls to hang them on.</p>
+            <p>It is the finest collection of Romanesque painting anywhere in the world, and it exists because somebody decided not to let it leave.</p>
+          </div>
+        </details>
+      </div>
+      <p class="stop__next"><b>3.5 km</b> Av. de Miramar → Av. del Paral·lel → Pg. de Josep Carner → Pg. de Colom</p>
+    </li>
+
+    <li class="stop">
+      <span class="stop__n">06</span>
+      <div class="stop__card">
+        <img src="./img/thumb-colom.webp" alt="Mirador de Colom at the foot of the Rambla">
+        <div class="stop__t"><h3>Mirador de Colom</h3><p>Plaça del Portal de la Pau</p></div>
+        <div class="acts">
+          <button type="button" class="detbtn" data-modal="m06">Details<span class="sr"> about Mirador de Colom</span></button>
+          <a class="dirbtn" href="https://www.google.com/maps/dir/?api=1&amp;destination=Mirador%20de%20Colom%2C%20Barcelona&amp;travelmode=driving" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 1 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.6"/></svg><span class="dirbtn__label">Directions</span><span class="sr">Directions to Mirador de Colom</span></a>
+        </div>
+      </div>
+      <div class="panels">
+        <details class="panel" name="p06">
+          <summary>Quick facts</summary>
+          <ul class="fact-list">
+            <li>Gaietà Buïgas, unveiled for the <strong>1888 Universal Exposition</strong>. Roughly 60 m to the top.</li>
+            <li>The bronze Columbus is by Rafael Atché and stands about 7 m on its own.</li>
+            <li>It marks the city where Columbus reported to the Catholic Monarchs on returning from the first voyage, in 1493.</li>
+            <li><strong>He is not pointing at America.</strong> The arm points out to sea, roughly south-east toward the Mediterranean — the Americas are behind him.</li>
+          </ul>
+        </details>
+        <details class="panel" name="p06">
+          <summary>Audio tour <span class="dur">48s</span></summary>
+          <div class="script">
+            <div class="player">
+              <audio controls preload="none" src="./audio/06.mp3">Your browser cannot play audio. The script is below.</audio>
+            </div>
+            <p class="script__meta">48 seconds &middot; 143 words &middot; voice <em>English expressive narrator</em></p>
+            <p>Sixty metres of cast iron, and a man on top pointing out to sea.</p>
+            <p>This went up in 1888 for Barcelona's first world's fair, the moment the city decided to announce itself to Europe. Columbus came back from the first voyage and reported to the king and queen here, in this city. That is the claim the monument is making.</p>
+            <p>There is a lift inside the column, by the way. It takes you to a cramped little gallery under his feet, and the view is worth the squeeze.</p>
+            <p>But here is the thing that everybody gets wrong. Ask what he is pointing at and you will be told: America.</p>
+            <p>He is not. Follow the arm. It goes out over the Mediterranean, roughly south-east. Towards Italy, more or less.</p>
+            <p>America is behind him. He has been pointing the wrong way for over a century.</p>
+          </div>
+        </details>
+      </div>
+      <p class="stop__next"><b>1.2 km</b> Pg. de Colom → Pg. de Joan de Borbó</p>
+    </li>
+
+    <li class="stop">
+      <span class="stop__n">07</span>
+      <div class="stop__card">
+        <img src="./img/thumb-barceloneta.webp" alt="The Barceloneta seafront promenade">
+        <div class="stop__t"><h3>Barceloneta</h3><p>Passeig de Joan de Borbó</p></div>
+        <div class="acts">
+          <button type="button" class="detbtn" data-modal="m07">Details<span class="sr"> about Barceloneta</span></button>
+          <a class="dirbtn" href="https://www.google.com/maps/dir/?api=1&amp;destination=Passeig%20de%20Joan%20de%20Borb%C3%B3%2C%20Barcelona&amp;travelmode=driving" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 1 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.6"/></svg><span class="dirbtn__label">Directions</span><span class="sr">Directions to Barceloneta</span></a>
+        </div>
+      </div>
+      <div class="panels">
+        <details class="panel" name="p07">
+          <summary>Quick facts</summary>
+          <ul class="fact-list">
+            <li>A <strong>planned district from 1753</strong>, laid out by the military engineer Juan Martín Cermeño — not an old fishing village that grew by accident.</li>
+            <li>It was built to rehouse people evicted from the Ribera district when the Ciutadella fortress went up after 1714.</li>
+            <li>The blocks are long and unusually <strong>narrow so every dwelling caught daylight from two sides</strong>. They were single-storey at first and grew upward later, which is why the streets feel like canyons.</li>
+            <li>The beach is <strong>artificial</strong>. This shoreline was industrial and rail-served until it was demolished and rebuilt for the 1992 Olympics.</li>
+            <li>The promenade along the sand is for pedestrians and cyclists. Passeig de Joan de Borbó is the road running beside it.</li>
+          </ul>
+        </details>
+        <details class="panel" name="p07">
+          <summary>Audio tour <span class="dur">2m 46s</span></summary>
+          <div class="script">
+            <div class="player">
+              <audio controls preload="none" src="./audio/07.mp3">Your browser cannot play audio. The script is below.</audio>
+            </div>
+            <p class="script__meta">2 min 46 sec &middot; 452 words &middot; voice <em>English expressive narrator</em></p>
+            <p>You are riding down Passeig de Joan de Borbó, and almost everything around you is artificial. The beach on one side. The grid on the other. All of it designed.</p>
+            <p>Barceloneta is not an old fishing village that grew up by accident. It is a planned town, and it was built as compensation for one of the worst things that ever happened to this city.</p>
+            <p>1714. Barcelona had been under siege for thirteen months, and on the eleventh of September, it fell. The victors built a fortress to be certain it never rose again — an enormous citadel, aimed inward, at the city itself.</p>
+            <p>To clear the ground for it they demolished the Ribera. More than a thousand houses. An entire working quarter — fishermen, dockers, boatbuilders — gone. The people who lived there were simply turned out.</p>
+            <p>Then nothing happened, for almost forty years. Those families lived in shacks along this shore, waiting on a city that had no plan for them.</p>
+            <p>The plan finally came in 1753, drawn by military engineers. And you can tell. Every side street you are passing runs dead straight, with the sea at the far end. The blocks are long and unusually narrow, because every home had to take daylight and sea air from two sides. No dark rooms. For working people in the eighteenth century, that was close to radical.</p>
+            <p>They were single-storey houses to begin with. As the port grew, people built upward, floor by floor, until streets designed to feel open became the canyons you are riding through now. Then the houses themselves were carved into quarters — quarts de casa — families of eight in a single room.</p>
+            <p>Out on the sand it was harder still. For most of the twentieth century this beach was a shanty town called Somorrostro. Thousands of people, no running water. The flamenco dancer Carmen Amaya was born out there, in a hut on the sand. It was not cleared until the sixties.</p>
+            <p>And the waterfront itself stayed industrial until 1992 — warehouses, workshops, freight track running along the water. The Olympics gave the city the excuse to tear all of it out, lay a promenade, and bring in sand. Genuinely import it. The beach beside you is an engineered object.</p>
+            <p>It worked, spectacularly. Barcelona became a city with a coast. Around ten thousand people live here now, and several million pass through every year — which is why the banners on these balconies have been hanging for a decade. They say Barceloneta is not for sale.</p>
+            <p>One practical thing. This is a peninsula — the roads run down it and stop. There is no through route at the seaward end, so stay on Joan de Borbó and carry on toward the Olympic port.</p>
+          </div>
+        </details>
+      </div>
+      <p class="stop__next"><b>1.8 km</b> C/ del Doctor Aiguader → Av. del Litoral</p>
+    </li>
+
+    <li class="stop">
+      <span class="stop__n">08</span>
+      <div class="stop__card">
+        <img src="./img/thumb-portolimpic.webp" alt="Port Olímpic with the Hotel Arts tower and Gehry's fish">
+        <div class="stop__t"><h3>Port Olímpic</h3><p>Moll de Mestral</p></div>
+        <div class="acts">
+          <button type="button" class="detbtn" data-modal="m08">Details<span class="sr"> about Port Olímpic</span></button>
+          <a class="dirbtn" href="https://www.google.com/maps/dir/?api=1&amp;destination=Port%20Ol%C3%ADmpic%2C%20Barcelona&amp;travelmode=driving" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 1 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.6"/></svg><span class="dirbtn__label">Directions</span><span class="sr">Directions to Port Olímpic</span></a>
+        </div>
+      </div>
+      <div class="panels">
+        <details class="panel" name="p08">
+          <summary>Quick facts</summary>
+          <ul class="fact-list">
+            <li>Built from nothing for <strong>1992</strong>. Before that this was railway sidings and factories; the Games are how Barcelona turned to face the sea.</li>
+            <li><strong>Hotel Arts</strong> (Skidmore, Owings &amp; Merrill, 1992) is 154 m, hung on an external steel exoskeleton, and exactly matched in height by Torre Mapfre beside it.</li>
+            <li><strong>El Peix</strong> — Frank Gehry's fish, 1992 — is around 56 m long in golden steel mesh.</li>
+            <li>It was one of the first structures Gehry designed with CATIA, the aerospace software that later made Bilbao possible.</li>
+          </ul>
+        </details>
+        <details class="panel" name="p08">
+          <summary>Audio tour <span class="dur">54s</span></summary>
+          <div class="script">
+            <div class="player">
+              <audio controls preload="none" src="./audio/08.mp3">Your browser cannot play audio. The script is below.</audio>
+            </div>
+            <p class="script__meta">54 seconds &middot; 138 words &middot; voice <em>English expressive narrator</em></p>
+            <p>Stand here in 1985 and you would be looking at railway sidings and warehouses. No beach. No promenade. Barcelona had a coastline and had spent a century turning its back on it.</p>
+            <p>Then the city won the 1992 Olympics, and used them as an excuse to knock all of it down.</p>
+            <p>That is the Hotel Arts. One hundred and fifty-four metres, with its skeleton on the outside. The tower facing it across the marina, Torre Mapfre, is exactly the same height. Deliberately.</p>
+            <p>And between them, that golden thing catching the light, is a fish. Fifty-six metres of woven steel mesh, by Frank Gehry.</p>
+            <p>It matters more than it looks. This was one of the first things Gehry designed using aerospace software, and that software is the reason Bilbao was possible four years later.</p>
+            <p>Barcelona got the fish first.</p>
+          </div>
+        </details>
+      </div>
+      <p class="stop__next"><b>2.8 km</b> Av. del Litoral → C/ de Bilbao → Av. Diagonal</p>
+    </li>
+
+    <li class="stop">
+      <span class="stop__n">09</span>
+      <div class="stop__card">
+        <img src="./img/thumb-glories.webp" alt="Torre Glòries by Jean Nouvel">
+        <div class="stop__t"><h3>Torre Glòries</h3><p>Avinguda Diagonal 211</p></div>
+        <div class="acts">
+          <button type="button" class="detbtn" data-modal="m09">Details<span class="sr"> about Torre Glòries</span></button>
+          <a class="dirbtn" href="https://www.google.com/maps/dir/?api=1&amp;destination=Torre%20Gl%C3%B2ries%2C%20Barcelona&amp;travelmode=driving" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 1 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.6"/></svg><span class="dirbtn__label">Directions</span><span class="sr">Directions to Torre Glòries</span></a>
+        </div>
+      </div>
+      <div class="panels">
+        <details class="panel" name="p09">
+          <summary>Quick facts</summary>
+          <ul class="fact-list">
+            <li>Jean Nouvel with b720 Fermín Vázquez, finished 2005. Built as <strong>Torre Agbar</strong> for the city water company and renamed in 2017.</li>
+            <li>About 144 m over 34 floors — the third-tallest building in Barcelona.</li>
+            <li>Roughly <strong>4,500 window openings</strong> behind 4,500 coloured aluminium panels and a screen of glass louvres, lit by around 4,500 LED units after dark.</li>
+            <li>Nouvel pointed to the rock forms of Montserrat and to a geyser. Locals reached for other comparisons immediately.</li>
+            <li>It stands on Plaça de les Glòries — the square Cerdà intended to be the true centre of Barcelona.</li>
+          </ul>
+        </details>
+        <details class="panel" name="p09">
+          <summary>Audio tour <span class="dur">50s</span></summary>
+          <div class="script">
+            <div class="player">
+              <audio controls preload="none" src="./audio/09.mp3">Your browser cannot play audio. The script is below.</audio>
+            </div>
+            <p class="script__meta">50 seconds &middot; 141 words &middot; voice <em>English expressive narrator</em></p>
+            <p>Four and a half thousand windows. As many coloured aluminium panels. And over all of it, a second skin of tilted glass louvres.</p>
+            <p>That is why the colour keeps changing as you move. There is no single view of this building. It is blue, then red, then something in between, depending entirely on where you are standing.</p>
+            <p>Jean Nouvel finished it in 2005 for the city water company, which is why everyone called it the Agbar Tower until 2017.</p>
+            <p>Nouvel said he was thinking about the rock formations at Montserrat. And about a geyser, water forced up out of the ground.</p>
+            <p>Barcelona took one look and reached for entirely different comparisons. Ask a local. They will tell you.</p>
+            <p>Come back after dark. Four and a half thousand lights turn the whole thing on. It is the best-lit object in the city.</p>
+          </div>
+        </details>
+      </div>
+      <p class="stop__close">Finish — a roundabout, so you circle the tower on the way in.</p>
+    </li>
+
+  </ol>
+
+
+  <p class="colophon">Distances are approximate for each leg; the 18 km total and the travel time come from Google Maps for this exact order of stops. Photographs from <a href="https://unsplash.com/?utm_source=bcn_sightlines&amp;utm_medium=referral">Unsplash</a> and Wikimedia Commons, credited individually.</p>
+
+</div>
+
+  <div id="modals">
+  <dialog class="modal" id="m01" aria-labelledby="t01">
+    <div class="modal__in">
+      <header class="modal__head">
+        <div class="modal__id">
+          <p class="label">Stop 01 · Passeig de Gràcia 43</p>
+          <h2 id="t01">Illa de la Discòrdia</h2>
+        </div>
+        <button type="button" class="modal__x" data-close aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      </header>
+      <div class="modal__scroll">
+        <article class="art">
+          <figure class="fig fig--lead">
+            <img src="./img/batllo-0.webp" alt="Illa de la Discòrdia">
+            <figcaption>Casa Amatller's stepped gable hard against the scaled front of Casa Batlló — the collision that named the block. <span class="cr">Photo <a href="https://unsplash.com/photos/a-building-with-a-tree-in-the-front-pO64Q5vXvbY?utm_source=bcn_sightlines&amp;utm_medium=referral" rel="noopener">Lawrence Krowdeed</a> / Unsplash</span></figcaption>
+          </figure>
+          <p class="lead">The <b>Illa de la Discòrdia</b>, the block of discord, is one stretch of Passeig de Gràcia between Consell de Cent and Aragó where four houses were rebuilt within eight years of one another by architects chasing the same industrialist clients. The result was so incoherent that Barcelona named it after the argument, and then decided it liked it.</p>
+          <dl class="spec">
+            <div><dt>Architects</dt><dd>Gaudí · Puig i Cadafalch · Domènech i Montaner</dd></div>
+            <div><dt>Remodelled</dt><dd>1898–1906</dd></div>
+            <div><dt>Style</dt><dd>Modernisme</dd></div>
+            <div><dt>Listed</dt><dd>Casa Batlló — UNESCO, 2005</dd></div>
+          </dl>
+          <h3>Three temperaments, one street wall</h3>
+          <p>Domènech i Montaner took the Consell de Cent corner with Casa Lleó Morera, the most densely carved of the group — and the most damaged, its ground floor stripped out in the 1940s to install a shopfront. Two doors along, Puig i Cadafalch gave Casa Amatller a stepped Flemish gable for the chocolate manufacturer Antoni Amatller, importing a northern European silhouette onto a Mediterranean street.</p>
+        <figure class="fig">
+          <img src="./img/batllo-1.webp" alt="Illa de la Discòrdia — The roof of Casa Batlló: iridescent trencadís over a curved ridge, generally read as the back of Sant Jordi's dragon, with the cross-topped turret standing in for the lance driven into it.">
+          <figcaption>The roof of Casa Batlló: iridescent <i>trencadís</i> over a curved ridge, generally read as the back of Sant Jordi's dragon, with the cross-topped turret standing in for the lance driven into it. <span class="cr">Photo <a href="https://commons.wikimedia.org/wiki/File:Casa_Batll%C3%B3_01.jpg" rel="noopener">Bernard Gagnon</a> · CC BY-SA 3.0 · Wikimedia Commons</span></figcaption>
+        </figure>
+          <p>Puig i Cadafalch's contribution is the most legible from a moving vehicle: the gable is a hard geometric outline against the sky, where Gaudí's roof dissolves into texture. The two sit directly against one another, which is precisely the point of the block.</p>
+          <p>Gaudí's Casa Batlló, between them, was a remodelling rather than a new building. He was handed an unremarkable block from 1877 and rebuilt the front entirely — bulging the facade outward, glazing it in broken tile and glass, and lifting the roofline into the scaled ridge that everyone reads as a dragon.</p>
+        <figure class="fig">
+          <img src="./img/batllo-2.webp" alt="Illa de la Discòrdia — Ground-floor stonework on Casa Batlló. The columns are why the building carries a second nickname, casa dels ossos — the house of bones.">
+          <figcaption>Ground-floor stonework on Casa Batlló. The columns are why the building carries a second nickname, <i>casa dels ossos</i> — the house of bones. <span class="cr">Photo <a href="https://commons.wikimedia.org/wiki/File:Casa_Batll%C3%B3,_Barcelona_17.jpg" rel="noopener">Simon Burchell</a> · CC BY-SA 4.0 · Wikimedia Commons</span></figcaption>
+        </figure>
+          <p>The lower storeys carry it furthest from convention. Stone columns swell and knuckle like limbs, window frames lose their right angles, and the whole ground floor reads as something grown rather than built.</p>
+        <figure class="fig">
+          <img src="./img/batllo-3.webp" alt="Illa de la Discòrdia — Balconies at first-floor level, cast as hollow masks with eye-slots — the detail that reads clearly even at riding speed.">
+          <figcaption>Balconies at first-floor level, cast as hollow masks with eye-slots — the detail that reads clearly even at riding speed. <span class="cr">Photo <a href="https://commons.wikimedia.org/wiki/File:Casa_Batll%C3%B3,_Barcelona_58.jpg" rel="noopener">Simon Burchell</a> · CC BY-SA 4.0 · Wikimedia Commons</span></figcaption>
+        </figure>
+          <p>Restoration has been uneven. Casa Batlló and Casa Amatller have both been carefully returned to something near their original state and opened to visitors; Casa Lleó Morera still carries the scar of its lost ground floor, and the fourth house on the block, Casa Mulleras, is rarely mentioned at all.</p>
+          <div class="saddle"><b>Seeing it</b><span>Everything sits on one side of the street in sequence, so the whole block reads in a single pass along Passeig de Gràcia.</span></div>
+        </article>
+      </div>
+      <footer class="modal__foot">
+        <a class="btn" href="https://www.google.com/maps/dir/?api=1&amp;destination=Casa%20Batll%C3%B3%2C%20Passeig%20de%20Gr%C3%A0cia%2043%2C%20Barcelona&amp;travelmode=driving" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 1 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.6"/></svg> Directions</a>
+        <button type="button" class="btn btn--ghost" data-close>Close</button>
+      </footer>
+    </div>
+  </dialog>
+
+  <dialog class="modal" id="m02" aria-labelledby="t02">
+    <div class="modal__in">
+      <header class="modal__head">
+        <div class="modal__id">
+          <p class="label">Stop 02 · Passeig de Gràcia 92</p>
+          <h2 id="t02">Casa Milà · La Pedrera</h2>
+        </div>
+        <button type="button" class="modal__x" data-close aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      </header>
+      <div class="modal__scroll">
+        <article class="art">
+          <figure class="fig fig--lead">
+            <img src="./img/pedrera-0.webp" alt="Casa Milà · La Pedrera">
+            <figcaption>The stone front on the Passeig de Gràcia corner, cut so that no two window openings match. <span class="cr">Photo <a href="https://unsplash.com/photos/white-concrete-buildings-COMTKL6CfDg?utm_source=bcn_sightlines&amp;utm_medium=referral" rel="noopener">Feri L</a> / Unsplash</span></figcaption>
+          </figure>
+          <p class="lead"><b>Casa Milà</b>, universally called <b>La Pedrera</b> — the quarry — is Gaudí's last secular building, finished in 1912 before he gave the remainder of his life to the Sagrada Família. The nickname began as an insult about the raw stone frontage and outlived everyone who meant it that way.</p>
+          <dl class="spec">
+            <div><dt>Architect</dt><dd>Antoni Gaudí, with Josep Maria Jujol</dd></div>
+            <div><dt>Built</dt><dd>1906–1912</dd></div>
+            <div><dt>Style</dt><dd>Modernisme</dd></div>
+            <div><dt>Listed</dt><dd>UNESCO World Heritage, 1984</dd></div>
+          </dl>
+          <h3>A facade that carries nothing</h3>
+          <p>Its real innovation is structural rather than decorative. The undulating limestone front is a screen, not a wall: it hangs from iron beams while internal columns take the loads. Because nothing in the facade is load-bearing, no floor plan has to agree with any other, and partitions could in principle be moved at will.</p>
+        <figure class="fig">
+          <img src="./img/pedrera-1.webp" alt="Casa Milà · La Pedrera — The full frontage wrapping the corner of Carrer de Provença, with wrought-iron balconies by Josep Maria Jujol.">
+          <figcaption>The full frontage wrapping the corner of Carrer de Provença, with wrought-iron balconies by Josep Maria Jujol. <span class="cr">Photo <a href="https://commons.wikimedia.org/wiki/File:Casa_Mil%C3%A0,_general_view.jpg" rel="noopener">Thomas Ledl</a> · CC BY-SA 4.0 · Wikimedia Commons</span></figcaption>
+        </figure>
+          <p>Jujol, who did much of the ironwork, was a collaborator Gaudí trusted with real independence, and the balconies are effectively his. They are wrought rather than cast — twisted from bar stock rather than poured into moulds — which is why no two are identical.</p>
+          <p>It was commissioned by Pere Milà and Roser Segimon, and it did not go smoothly. The finished building broke the city's height and volume limits, and the owners were fined; Gaudí and Segimon fell out badly enough that she stripped much of his interior work after his death.</p>
+        <figure class="fig">
+          <img src="./img/pedrera-2.webp" alt="Casa Milà · La Pedrera — Roof-level ventilation shafts and stair heads, shaped into helmeted figures. Barcelona calls them espanta-bruixes — witch-scarers.">
+          <figcaption>Roof-level ventilation shafts and stair heads, shaped into helmeted figures. Barcelona calls them <i>espanta-bruixes</i> — witch-scarers. <span class="cr">Photo <a href="https://commons.wikimedia.org/wiki/File:La_Pedrera_Barcelona_May_2026-4a.jpg" rel="noopener">Alvesgaspar</a> · CC BY-SA 4.0 · Wikimedia Commons</span></figcaption>
+        </figure>
+          <h3>The roof</h3>
+          <p>The terrace is the part that stays with people. Chimneys and stair exits were modelled into hooded, helmeted forms arranged around the two courtyards, turning what is usually the most utilitarian surface of a building into its most theatrical one.</p>
+        <figure class="fig">
+          <img src="./img/pedrera-3.webp" alt="Casa Milà · La Pedrera — Lit after dark, when the depth of the stone cutting reads far more strongly than it does at midday.">
+          <figcaption>Lit after dark, when the depth of the stone cutting reads far more strongly than it does at midday. <span class="cr">Photo <a href="https://commons.wikimedia.org/wiki/File:Casa_Mil%C3%A0_-_Barcelona,_Spain_-_Jan_2007.jpg" rel="noopener">Diliff</a> · CC BY 2.5 · Wikimedia Commons</span></figcaption>
+        </figure>
+          <p>The building was left to deteriorate for decades and was in poor condition by the 1980s. It was bought by a savings bank in 1986, restored, and is now open to visitors, with the roof terrace the part almost everyone comes for.</p>
+          <div class="saddle"><b>Seeing it</b><span>A corner building, best seen from the junction with Provença — that angle gives you the full stone front and the chimneys along the roofline.</span></div>
+        </article>
+      </div>
+      <footer class="modal__foot">
+        <a class="btn" href="https://www.google.com/maps/dir/?api=1&amp;destination=La%20Pedrera-Casa%20Mil%C3%A0%2C%20Passeig%20de%20Gr%C3%A0cia%2092%2C%20Barcelona&amp;travelmode=driving" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 1 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.6"/></svg> Directions</a>
+        <button type="button" class="btn btn--ghost" data-close>Close</button>
+      </footer>
+    </div>
+  </dialog>
+
+  <dialog class="modal" id="m03" aria-labelledby="t03">
+    <div class="modal__in">
+      <header class="modal__head">
+        <div class="modal__id">
+          <p class="label">Stop 03 · Avinguda Diagonal 420</p>
+          <h2 id="t03">Casa de les Punxes</h2>
+        </div>
+        <button type="button" class="modal__x" data-close aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      </header>
+      <div class="modal__scroll">
+        <article class="art">
+          <figure class="fig fig--lead">
+            <img src="./img/punxes-0.webp" alt="Casa de les Punxes">
+            <figcaption>Two of the six turrets, in exposed brick with conical tiled caps. <span class="cr">Photo <a href="https://unsplash.com/photos/brown-concrete-building-during-daytime-9daKXiWx5Eg?utm_source=bcn_sightlines&amp;utm_medium=referral" rel="noopener">Nastya Dulhiier</a> / Unsplash</span></figcaption>
+          </figure>
+          <p class="lead"><b>Casa de les Punxes</b> — properly <b>Casa Terradas</b> — was built by Josep Puig i Cadafalch in 1905 for the three Terradas sisters: three separate homes stitched into a single building on a triangular plot left over by Cerdà's grid.</p>
+          <dl class="spec">
+            <div><dt>Architect</dt><dd>Josep Puig i Cadafalch</dd></div>
+            <div><dt>Built</dt><dd>1903–1905</dd></div>
+            <div><dt>Also called</dt><dd>Casa Terradas</dd></div>
+            <div><dt>Listed</dt><dd>National monument, 1976</dd></div>
+          </dl>
+          <h3>A castle in the Eixample</h3>
+          <p>Puig i Cadafalch reached well past Catalonia for the model. The six conical turrets, the exposed brick and the steep gables are Central and Northern European, closer to a Bavarian or Nordic castle than to anything else standing in the Eixample — an unusually literal piece of romantic medievalism for a city block.</p>
+        <figure class="fig">
+          <img src="./img/punxes-1.webp" alt="Casa de les Punxes — The turrets that give the building its popular name, les punxes, the spikes.">
+          <figcaption>The turrets that give the building its popular name, <i>les punxes</i>, the spikes. <span class="cr">Photo <a href="https://commons.wikimedia.org/wiki/File:Casa_de_les_Punxes_-_001.jpg" rel="noopener">Mutari</a> · Public domain · Wikimedia Commons</span></figcaption>
+        </figure>
+          <p>The three houses share a facade and a roofline but were built as genuinely separate dwellings, each with its own entrance and stair. Reading the building as one castle is the illusion Puig i Cadafalch wanted; reading it as three terraced houses is closer to what it is.</p>
+          <p>Because the plot is a full island block, the building is free-standing on all sides — genuinely rare in a district built almost entirely from continuous perimeter blocks. It was declared a national historic monument in 1976.</p>
+        <figure class="fig">
+          <img src="./img/punxes-2.webp" alt="Casa de les Punxes — Seen from across Avinguda Diagonal. The building fills its own block, so all four elevations are visible from the road.">
+          <figcaption>Seen from across Avinguda Diagonal. The building fills its own block, so all four elevations are visible from the road. <span class="cr">Photo <a href="https://commons.wikimedia.org/wiki/File:Casa_de_les_Punxes_.jpg" rel="noopener">CasaPunxes</a> · CC BY-SA 4.0 · Wikimedia Commons</span></figcaption>
+        </figure>
+          <h3>The inscription</h3>
+          <p>On one facade a ceramic panel shows Sant Jordi with the plea <i>Sant Patró de Catalunya, torneu-nos la llibertat</i> — patron saint of Catalonia, give us back our freedom. It was installed while Catalan political expression was being actively suppressed, and it has never come down.</p>
+        <figure class="fig">
+          <img src="./img/punxes-3.webp" alt="Casa de les Punxes — Facade detail: brick, wrought iron and ceramic panels set into the tribune windows.">
+          <figcaption>Facade detail: brick, wrought iron and ceramic panels set into the tribune windows. <span class="cr">Photo <a href="https://commons.wikimedia.org/wiki/File:Casa_de_les_Punxes_-_010.jpg" rel="noopener">Mutari</a> · Public domain · Wikimedia Commons</span></figcaption>
+        </figure>
+          <p>It was in private hands and closed to the public for most of its life, opening only in 2017. Little of that matters from the street, though: almost everything worth seeing is on the outside, and the outside is visible from every side.</p>
+          <div class="saddle"><b>Seeing it</b><span>It fills its own block, so all four elevations are visible from the surrounding streets. Very unusual in the Eixample.</span></div>
+        </article>
+      </div>
+      <footer class="modal__foot">
+        <a class="btn" href="https://www.google.com/maps/dir/?api=1&amp;destination=Casa%20de%20les%20Punxes%2C%20Avinguda%20Diagonal%20420%2C%20Barcelona&amp;travelmode=driving" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 1 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.6"/></svg> Directions</a>
+        <button type="button" class="btn btn--ghost" data-close>Close</button>
+      </footer>
+    </div>
+  </dialog>
+
+  <dialog class="modal" id="m04" aria-labelledby="t04">
+    <div class="modal__in">
+      <header class="modal__head">
+        <div class="modal__id">
+          <p class="label">Stop 04 · Carrer de les Carolines 20</p>
+          <h2 id="t04">Casa Vicens</h2>
+        </div>
+        <button type="button" class="modal__x" data-close aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      </header>
+      <div class="modal__scroll">
+        <article class="art">
+          <figure class="fig fig--lead">
+            <img src="./img/vicens-0.webp" alt="Casa Vicens">
+            <figcaption>The street facade, gridded in green and white ceramic over exposed brick. <span class="cr">Photo <a href="https://unsplash.com/photos/red-and-white-concrete-building-under-blue-sky-during-daytime-T1jKXCug0zM?utm_source=bcn_sightlines&amp;utm_medium=referral" rel="noopener">Rodrigo Curi</a> / Unsplash</span></figcaption>
+          </figure>
+          <p class="lead"><b>Casa Vicens</b> is Gaudí's first major commission, built between 1883 and 1885 when he was in his early thirties. Almost nothing about it predicts what came later — there are no curves, no melted stone, just flat planes laid out in a hard chequerboard.</p>
+          <dl class="spec">
+            <div><dt>Architect</dt><dd>Antoni Gaudí</dd></div>
+            <div><dt>Built</dt><dd>1883–1885</dd></div>
+            <div><dt>Extended</dt><dd>1925, Joan B. Serra de Martínez</dd></div>
+            <div><dt>Listed</dt><dd>UNESCO, 2005</dd></div>
+          </dl>
+          <h3>A house that is also a catalogue</h3>
+          <p>That is not an accident of taste. The client, Manuel Vicens i Montaner, manufactured tile and brick, and the house works as a showroom for his own products: ceramic is used structurally, decoratively and almost obsessively across every surface that faces the street.</p>
+        <figure class="fig">
+          <img src="./img/vicens-1.webp" alt="Casa Vicens — The chequerboard is set out in flat bands rather than following the building's mass — a young architect working in pattern rather than form.">
+          <figcaption>The chequerboard is set out in flat bands rather than following the building's mass — a young architect working in pattern rather than form. <span class="cr">Photo <a href="https://commons.wikimedia.org/wiki/File:Gaud%C3%AD_-_Casa_Vicens.JPG" rel="noopener">Canaan</a> · CC BY-SA 4.0 · Wikimedia Commons</span></figcaption>
+        </figure>
+          <p>Gaudí was 31 and had built almost nothing. What the house shows is an architect who had absorbed a great deal of published material about Islamic and Mudéjar building and was working through it at speed, in a medium his client could supply for nothing.</p>
+          <p>The vocabulary is Orientalist, drawing on Mudéjar building in Spain and on the Islamic architecture Gaudí knew from publications rather than travel. The marigold motif repeated through the tilework was reportedly taken from flowers already growing on the plot.</p>
+        <figure class="fig">
+          <img src="./img/vicens-2.webp" alt="Casa Vicens — From an angle, the projecting galleries and the green tile band that runs the height of the building.">
+          <figcaption>From an angle, the projecting galleries and the green tile band that runs the height of the building. <span class="cr">Photo <a href="https://commons.wikimedia.org/wiki/File:Casa_Vicens_exterior_1991.jpg" rel="noopener">JopkeB</a> · CC BY-SA 4.0 · Wikimedia Commons</span></figcaption>
+        </figure>
+          <h3>Late changes</h3>
+          <p>The house was enlarged in 1925 by Joan Baptista Serra de Martínez, who extended it while keeping Gaudí's language. It remained a private home for more than 130 years, was bought and restored in 2014, and only opened to the public in 2017 — which is why it is far less familiar than the rest of his work.</p>
+        <figure class="fig">
+          <img src="./img/vicens-3.webp" alt="Casa Vicens — The garden elevation, with the brick and tile carried around onto the quieter side of the house.">
+          <figcaption>The garden elevation, with the brick and tile carried around onto the quieter side of the house. <span class="cr">Photo <a href="https://commons.wikimedia.org/wiki/File:Fachada_de_Casa_Vicens.jpg" rel="noopener">Pilar DM</a> · CC BY-SA 4.0 · Wikimedia Commons</span></figcaption>
+        </figure>
+          <p>The site has shrunk. When it was built the house stood among fields on the edge of the then-independent town of Gràcia, with a substantial garden. The Eixample caught up with it, the garden was largely built over, and what survives is a large house wedged into a narrow street.</p>
+          <div class="saddle"><b>Seeing it</b><span>A narrow one-way street in Gràcia. The facade reads from the pavement opposite, and the entrance is on the same side.</span></div>
+        </article>
+      </div>
+      <footer class="modal__foot">
+        <a class="btn" href="https://www.google.com/maps/dir/?api=1&amp;destination=Casa%20Vicens%2C%20Carrer%20de%20les%20Carolines%2020%2C%20Barcelona&amp;travelmode=driving" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 1 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.6"/></svg> Directions</a>
+        <button type="button" class="btn btn--ghost" data-close>Close</button>
+      </footer>
+    </div>
+  </dialog>
+
+  <dialog class="modal" id="m05" aria-labelledby="t05">
+    <div class="modal__in">
+      <header class="modal__head">
+        <div class="modal__id">
+          <p class="label">Stop 05 · Parc de Montjuïc</p>
+          <h2 id="t05">Palau Nacional · MNAC</h2>
+        </div>
+        <button type="button" class="modal__x" data-close aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      </header>
+      <div class="modal__scroll">
+        <article class="art">
+          <figure class="fig fig--lead">
+            <img src="./img/mnac-0.webp" alt="Palau Nacional · MNAC">
+            <figcaption>The Palau Nacional at the head of the Montjuïc axis, above the terraced staircases. <span class="cr">Photo <a href="https://unsplash.com/photos/grand-building-with-fountains-and-cars-on-street-tddS1AmnDz0?utm_source=bcn_sightlines&amp;utm_medium=referral" rel="noopener">Sergej Kaldesić</a> / Unsplash</span></figcaption>
+          </figure>
+          <p class="lead">The <b>Palau Nacional</b> was built as the centrepiece of the 1929 International Exposition, at the head of the axis climbing Montjuïc from Plaça d'Espanya. It was not originally meant to outlive the fair. It now holds the <b>Museu Nacional d'Art de Catalunya</b>.</p>
+          <dl class="spec">
+            <div><dt>Architects</dt><dd>Enric Catà · Eugenio Cendoya</dd></div>
+            <div><dt>Built</dt><dd>1926–1929</dd></div>
+            <div><dt>Style</dt><dd>Noucentisme</dd></div>
+            <div><dt>Museum since</dt><dd>1934</dd></div>
+          </dl>
+          <h3>Built for a fair</h3>
+          <p>Enric Catà and Eugenio Cendoya designed it under Pere Domènech i Roura in a heavy Noucentista classicism — deliberately conservative, and a long way from the Modernisme that had dominated Barcelona twenty years earlier. Its oval hall was the Expo's ceremonial room.</p>
+        <figure class="fig">
+          <img src="./img/mnac-1.webp" alt="Palau Nacional · MNAC — The columned terraces below the palace, on the axis running down to Plaça d'Espanya.">
+          <figcaption>The columned terraces below the palace, on the axis running down to Plaça d'Espanya. <span class="cr">Photo <a href="https://commons.wikimedia.org/wiki/File:Palau_Nacional_Quatre_Columnes_Barcelona_2013.jpg" rel="noopener">Felix König</a> · CC BY 3.0 · Wikimedia Commons</span></figcaption>
+        </figure>
+          <p>The 1929 Expo remade this whole flank of Montjuïc — the avenue, the terraces, the fountain and the exhibition halls below are all one composition, laid out to be walked up rather than looked at from the side.</p>
+          <h3>The frescoes</h3>
+          <p>Its collection of Romanesque wall painting is generally reckoned the finest anywhere. In the 1920s teams went into remote churches across the Catalan Pyrenees and stripped the frescoes from the walls using the <i>strappo</i> technique, bringing them down to Barcelona — a rescue driven by the fear that they would otherwise be sold abroad piece by piece.</p>
+        <figure class="fig">
+          <img src="./img/mnac-2.webp" alt="Palau Nacional · MNAC — The dome above the central hall, seen from the courtyard galleries.">
+          <figcaption>The dome above the central hall, seen from the courtyard galleries. <span class="cr">Photo <a href="https://commons.wikimedia.org/wiki/File:(Barcelona)_Palau_Nacional_de_Montju%C3%AFc_-_La_c%C3%BApula_central_vista_des_de_la_terrassa_oest.jpg" rel="noopener">Didier Descouens</a> · CC BY-SA 4.0 · Wikimedia Commons</span></figcaption>
+        </figure>
+          <p>The building became a museum in 1934 and was reworked much later by Gae Aulenti, who had done the same job on the Musée d'Orsay in Paris.</p>
+        <figure class="fig">
+          <img src="./img/mnac-3.webp" alt="Palau Nacional · MNAC — The painted interior of the dome over the oval hall.">
+          <figcaption>The painted interior of the dome over the oval hall. <span class="cr">Photo <a href="https://commons.wikimedia.org/wiki/File:(Barcelona)_Palau_Nacional_de_Montju%C3%AFc_-_C%C3%BApula_principal_-_frescs_de_Francesc_d%27Ass%C3%ADs_Gal%C3%AD.jpg" rel="noopener">Didier Descouens</a> · CC BY-SA 4.0 · Wikimedia Commons</span></figcaption>
+        </figure>
+          <p>The scale is easy to underestimate from the road. The building is over 30,000 square metres, and the oval hall alone seats several thousand; what you see climbing the hill is a facade stretched deliberately wide to close the view up the axis.</p>
+          <div class="saddle"><b>Seeing it</b><span>Straight ahead as you come up Avinguda de la Reina Maria Cristina. The terraces below it give the widest view back over the city.</span></div>
+        </article>
+      </div>
+      <footer class="modal__foot">
+        <a class="btn" href="https://www.google.com/maps/dir/?api=1&amp;destination=Museu%20Nacional%20d%27Art%20de%20Catalunya%2C%20Barcelona&amp;travelmode=driving" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 1 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.6"/></svg> Directions</a>
+        <button type="button" class="btn btn--ghost" data-close>Close</button>
+      </footer>
+    </div>
+  </dialog>
+
+  <dialog class="modal" id="m06" aria-labelledby="t06">
+    <div class="modal__in">
+      <header class="modal__head">
+        <div class="modal__id">
+          <p class="label">Stop 06 · Plaça del Portal de la Pau</p>
+          <h2 id="t06">Mirador de Colom</h2>
+        </div>
+        <button type="button" class="modal__x" data-close aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      </header>
+      <div class="modal__scroll">
+        <article class="art">
+          <figure class="fig fig--lead">
+            <img src="./img/colom-0.webp" alt="Mirador de Colom">
+            <figcaption>The column at the foot of the Rambla, where the street runs out at the harbour. <span class="cr">Photo <a href="https://unsplash.com/photos/a-statue-of-a-person-on-a-tower-with-a-city-in-the-background-jzTcWx4nUj4?utm_source=bcn_sightlines&amp;utm_medium=referral" rel="noopener">Jānis Beitiņš</a> / Unsplash</span></figcaption>
+          </figure>
+          <p class="lead">The <b>Mirador de Colom</b> was raised for the 1888 Universal Exposition — the fair that announced Barcelona's ambitions to the rest of Europe — and planted at Portal de la Pau, where the Rambla meets the port.</p>
+          <dl class="spec">
+            <div><dt>Architect</dt><dd>Gaietà Buïgas i Monravà</dd></div>
+            <div><dt>Built</dt><dd>1882–1888</dd></div>
+            <div><dt>Height</dt><dd>about 60 m</dd></div>
+            <div><dt>Statue</dt><dd>Rafael Atché, bronze, about 7 m</dd></div>
+          </dl>
+          <h3>Iron, and a lift</h3>
+          <p>Gaietà Buïgas i Monravà designed it as a cast-iron column roughly 60 metres to the top, with a lift running up inside to a cramped viewing gallery directly beneath Columbus's feet. The bronze figure itself is by Rafael Atché and stands about seven metres.</p>
+        <figure class="fig">
+          <img src="./img/colom-1.webp" alt="Mirador de Colom — The full monument. The column is iron; the elaborate stonework is confined to the base.">
+          <figcaption>The full monument. The column is iron; the elaborate stonework is confined to the base. <span class="cr">Photo <a href="https://commons.wikimedia.org/wiki/File:02006_44570065_Monument_a_Colom_(Barcelona).jpg" rel="noopener">Silar</a> · CC BY-SA 4.0 · Wikimedia Commons</span></figcaption>
+        </figure>
+          <p>It sits at the hinge of the old city and the port, which is why it works as a landmark: the Rambla ends here, the harbour begins here, and every road along the waterfront bends around it.</p>
+          <p>The pedestal carries the argument the monument was built to make: allegorical figures, Catalan contributors to the voyages, and reliefs of the expeditions, all pressing the case for Barcelona's part in an enterprise launched from Andalusia.</p>
+        <figure class="fig">
+          <img src="./img/colom-2.webp" alt="Mirador de Colom — Carved figures and reliefs around the base, where most of the monument's programme sits.">
+          <figcaption>Carved figures and reliefs around the base, where most of the monument's programme sits. <span class="cr">Photo <a href="https://commons.wikimedia.org/wiki/File:02006_44570064_Monument_a_Colom_(Barcelona).jpg" rel="noopener">Silar</a> · CC BY-SA 4.0 · Wikimedia Commons</span></figcaption>
+        </figure>
+          <h3>Which way he points</h3>
+          <p>It marks Barcelona as the city where Columbus reported to the Catholic Monarchs after the first voyage, in 1493. The outstretched arm is very widely said to point toward America. It does not: it points out over the Mediterranean, roughly south-east. The Americas are behind him.</p>
+        <figure class="fig">
+          <img src="./img/colom-3.webp" alt="Mirador de Colom — The arm, out to sea — and pointing almost exactly the wrong way.">
+          <figcaption>The arm, out to sea — and pointing almost exactly the wrong way. <span class="cr">Photo <a href="https://commons.wikimedia.org/wiki/File:Monument_a_Colom_2.jpg" rel="noopener">Gena Haltmair</a> · CC BY-SA 3.0 · Wikimedia Commons</span></figcaption>
+        </figure>
+          <p>The monument has become politically awkward in recent years, with periodic calls for its removal on the grounds of what the voyages set in motion. It has so far stayed, which is its own kind of statement about how Barcelona treats its 19th-century self-image.</p>
+          <div class="saddle"><b>Seeing it</b><span>It stands in the middle of a roundabout where the Rambla meets the harbour. A lift runs up inside the column to the viewing gallery.</span></div>
+        </article>
+      </div>
+      <footer class="modal__foot">
+        <a class="btn" href="https://www.google.com/maps/dir/?api=1&amp;destination=Mirador%20de%20Colom%2C%20Barcelona&amp;travelmode=driving" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 1 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.6"/></svg> Directions</a>
+        <button type="button" class="btn btn--ghost" data-close>Close</button>
+      </footer>
+    </div>
+  </dialog>
+
+  <dialog class="modal" id="m07" aria-labelledby="t07">
+    <div class="modal__in">
+      <header class="modal__head">
+        <div class="modal__id">
+          <p class="label">Stop 07 · Passeig de Joan de Borbó</p>
+          <h2 id="t07">Barceloneta</h2>
+        </div>
+        <button type="button" class="modal__x" data-close aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      </header>
+      <div class="modal__scroll">
+        <article class="art">
+          <figure class="fig fig--lead">
+            <img src="./img/barceloneta-0.webp" alt="Barceloneta">
+            <figcaption>The seafront edge of the district, where the grid meets the sand. <span class="cr">Photo <a href="https://unsplash.com/photos/people-walking-on-park-vIpQdQsSfbs?utm_source=bcn_sightlines&amp;utm_medium=referral" rel="noopener">J Shim</a> / Unsplash</span></figcaption>
+          </figure>
+          <p class="lead"><b>Barceloneta</b> is not an old fishing village that grew by accident. It is a designed district, set out from 1753 on a triangle of reclaimed land to rehouse people evicted from the Ribera when the Ciutadella fortress went up after 1714.</p>
+          <dl class="spec">
+            <div><dt>Planner</dt><dd>Juan Martín Cermeño</dd></div>
+            <div><dt>Laid out</dt><dd>from 1753</dd></div>
+            <div><dt>Style</dt><dd>Baroque military planning</dd></div>
+            <div><dt>Beach</dt><dd>artificial, rebuilt 1992</dd></div>
+          </dl>
+          <h3>A military grid</h3>
+          <p>The plan is by Juan Martín Cermeño, a military engineer, and it shows: a rigid grid of long, unusually narrow blocks, laid out so that every dwelling could take light and air from two sides. The houses began as single-storey <i>quarts de casa</i> — quarter-houses — and were built upward over the following two centuries, which is why the streets now read as canyons.</p>
+          <p>The result is a district with a very particular feel: extremely dense, extremely regular, and physically cut off from the rest of the city by the port on one side and the beach on the other. It has been fishing quarter, industrial suburb and, more recently, one of the sharpest fronts in Barcelona's argument with mass tourism.</p>
+        <figure class="fig">
+          <img src="./img/barceloneta-1.webp" alt="Barceloneta — The peninsula from the air: the dense red-roofed grid, the beach along its flank, and the port on the other side.">
+          <figcaption>The peninsula from the air: the dense red-roofed grid, the beach along its flank, and the port on the other side. <span class="cr">Photo <a href="https://commons.wikimedia.org/wiki/File:Aerial_view_of_Barceloneta_Beach_and_Port_Vell_in_Barcelona,_Spain_(51226238126).jpg" rel="noopener">dronepicr</a> · CC BY 2.0 · Wikimedia Commons</span></figcaption>
+        </figure>
+          <p>The waterfront beyond it is entirely modern. This shoreline was factories, warehouses and railway sidings until it was cleared for the 1992 Olympics, and the beach you ride past is artificial — imported sand on a rebuilt coast.</p>
+        <figure class="fig">
+          <img src="./img/barceloneta-2.webp" alt="Barceloneta — The rebuilt promenade. The paved strip along the sand is pedestrian and bicycle only.">
+          <figcaption>The rebuilt promenade. The paved strip along the sand is pedestrian and bicycle only. <span class="cr">Photo <a href="https://commons.wikimedia.org/wiki/File:Promenade_and_beach,_Platja_de_la_Barceloneta,_Barcelona,_2015.jpg" rel="noopener">DimiTalen</a> · CC0 · Wikimedia Commons</span></figcaption>
+        </figure>
+          <p>The geography worth knowing is that Barceloneta is a peninsula. Roads run down it and stop — there is no through route at the seaward end, so anything at the tip means going down and coming back the same way.</p>
+          <div class="saddle"><b>Seeing it</b><span>Passeig de Joan de Borbó runs the length of the district. The promenade along the sand is for pedestrians and cyclists only.</span></div>
+        </article>
+      </div>
+      <footer class="modal__foot">
+        <a class="btn" href="https://www.google.com/maps/dir/?api=1&amp;destination=Passeig%20de%20Joan%20de%20Borb%C3%B3%2C%20Barcelona&amp;travelmode=driving" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 1 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.6"/></svg> Directions</a>
+        <button type="button" class="btn btn--ghost" data-close>Close</button>
+      </footer>
+    </div>
+  </dialog>
+
+  <dialog class="modal" id="m08" aria-labelledby="t08">
+    <div class="modal__in">
+      <header class="modal__head">
+        <div class="modal__id">
+          <p class="label">Stop 08 · Moll de Mestral</p>
+          <h2 id="t08">Port Olímpic</h2>
+        </div>
+        <button type="button" class="modal__x" data-close aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      </header>
+      <div class="modal__scroll">
+        <article class="art">
+          <figure class="fig fig--lead">
+            <img src="./img/portolimpic-0.webp" alt="Port Olímpic">
+            <figcaption>The 1992 waterfront: Hotel Arts, Gehry's fish, and the beach that replaced the railway. <span class="cr">Photo <a href="https://unsplash.com/photos/a-group-of-people-walking-along-a-beach-next-to-a-tall-building-_o1YqBpeW8s?utm_source=bcn_sightlines&amp;utm_medium=referral" rel="noopener">Manuel Torres Garcia</a> / Unsplash</span></figcaption>
+          </figure>
+          <p class="lead">Before 1992 this was Poblenou's industrial edge — sidings, warehouses and a railway line that cut Barcelona off from its own coast. Clearing it for the Olympic Village is the single move that turned the city to face the sea, and the reason planners elsewhere still talk about the Barcelona model.</p>
+          <dl class="spec">
+            <div><dt>Masterplan</dt><dd>MBM — Martorell, Bohigas, Mackay</dd></div>
+            <div><dt>Built</dt><dd>1989–1992</dd></div>
+            <div><dt>Hotel Arts</dt><dd>SOM, 154 m</dd></div>
+            <div><dt>Peix</dt><dd>Frank Gehry, about 56 m</dd></div>
+          </dl>
+          <h3>Building a district from nothing</h3>
+          <p>The masterplan came from MBM — Martorell, Bohigas and Mackay — and produced housing for athletes that was designed from the outset to become an ordinary neighbourhood afterwards, rather than the abandoned villages the Games have left elsewhere.</p>
+        <figure class="fig">
+          <img src="./img/portolimpic-1.webp" alt="Port Olímpic — The port and the twin towers from above, with the Vila Olímpica behind them.">
+          <figcaption>The port and the twin towers from above, with the Vila Olímpica behind them. <span class="cr">Photo <a href="https://commons.wikimedia.org/wiki/File:22_01_21_Port_Ol%C3%ADmpic_0501_RalfR_wp.jpg" rel="noopener">Ralf Roletschek</a> · CC BY-SA 1.0 fi · Wikimedia Commons</span></figcaption>
+        </figure>
+          <p>Bohigas's team also insisted the new district be stitched into the existing street grid rather than sealed off, which is the detail most Olympic developments since have failed to copy.</p>
+          <p>Two towers of identical height mark it: Hotel Arts, by Skidmore, Owings &amp; Merrill, hung from an external steel exoskeleton, and Torre Mapfre facing it across the marina. At 154 metres they were by a long way the tallest things in Barcelona when they went up.</p>
+        <figure class="fig">
+          <img src="./img/portolimpic-2.webp" alt="Port Olímpic — The marina between the towers, still a working harbour.">
+          <figcaption>The marina between the towers, still a working harbour. <span class="cr">Photo <a href="https://commons.wikimedia.org/wiki/File:Porto_deportivo_en_Barcelona_B19.jpg" rel="noopener">Luis Miguel Bugallo Sánchez (Lmbuga)</a> · CC BY-SA 4.0 · Wikimedia Commons</span></figcaption>
+        </figure>
+          <h3>The fish</h3>
+          <p>Frank Gehry's <i>Peix</i> sits on the seaward side, about 56 metres of golden woven steel. It was among the first structures he designed using CATIA, the aerospace software that made the geometry of Bilbao buildable a few years later — which makes this modest canopy a direct ancestor of everything he is now known for.</p>
+        <figure class="fig">
+          <img src="./img/portolimpic-3.webp" alt="Port Olímpic — The towers after dark, seen along the water.">
+          <figcaption>The towers after dark, seen along the water. <span class="cr">Photo <a href="https://commons.wikimedia.org/wiki/File:Catalunya_Barcelona_Port_Olimpic.jpg" rel="noopener">Absolut Alex</a> · CC BY-SA 2.0 de · Wikimedia Commons</span></figcaption>
+        </figure>
+          <p>It has not aged perfectly. The lower promenade of bars and clubs became a byword for late-night trouble and was largely demolished in 2021, leaving the towers, the marina and the fish as the parts that endure.</p>
+          <div class="saddle"><b>Seeing it</b><span>The towers, the fish and the marina all read from the seafront road, and there is parking at the Fòrum end.</span></div>
+        </article>
+      </div>
+      <footer class="modal__foot">
+        <a class="btn" href="https://www.google.com/maps/dir/?api=1&amp;destination=Port%20Ol%C3%ADmpic%2C%20Barcelona&amp;travelmode=driving" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 1 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.6"/></svg> Directions</a>
+        <button type="button" class="btn btn--ghost" data-close>Close</button>
+      </footer>
+    </div>
+  </dialog>
+
+  <dialog class="modal" id="m09" aria-labelledby="t09">
+    <div class="modal__in">
+      <header class="modal__head">
+        <div class="modal__id">
+          <p class="label">Stop 09 · Avinguda Diagonal 211</p>
+          <h2 id="t09">Torre Glòries</h2>
+        </div>
+        <button type="button" class="modal__x" data-close aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      </header>
+      <div class="modal__scroll">
+        <article class="art">
+          <figure class="fig fig--lead">
+            <img src="./img/glories-0.webp" alt="Torre Glòries">
+            <figcaption>The tower on Plaça de les Glòries, the square Cerdà intended as the centre of Barcelona. <span class="cr">Photo <a href="https://unsplash.com/photos/a-tall-building-with-trees-in-front-of-it-m_76Tc0NV18?utm_source=bcn_sightlines&amp;utm_medium=referral" rel="noopener">Manuel Torres Garcia</a> / Unsplash</span></figcaption>
+          </figure>
+          <p class="lead"><b>Torre Glòries</b> was built by Jean Nouvel with b720 Fermín Vázquez as the headquarters of Aigües de Barcelona, the city water company — which is why it was <b>Torre Agbar</b> until a change of ownership renamed it in 2017.</p>
+          <dl class="spec">
+            <div><dt>Architect</dt><dd>Jean Nouvel, with b720</dd></div>
+            <div><dt>Built</dt><dd>2001–2005</dd></div>
+            <div><dt>Height</dt><dd>144 m, 34 floors</dd></div>
+            <div><dt>Renamed</dt><dd>Torre Agbar → Torre Glòries, 2017</dd></div>
+          </dl>
+          <h3>How the skin works</h3>
+          <p>Roughly 4,500 window openings are cut into a concrete shell. Over that go coloured aluminium panels, and over those a second screen of angled glass louvres. Because the louvres sit at varying angles, the colour of the building shifts as you move past it — which is a useful property in a tower standing on a roundabout.</p>
+        <figure class="fig">
+          <img src="./img/glories-1.webp" alt="Torre Glòries — The panels at close range: red and blue graded up the shaft, behind the glass screen.">
+          <figcaption>The panels at close range: red and blue graded up the shaft, behind the glass screen. <span class="cr">Photo <a href="https://commons.wikimedia.org/wiki/File:Torre_Agbar_-_Barcelona,_Spain_-_Jan_2007.jpg" rel="noopener">Diliff</a> · CC BY 2.5 · Wikimedia Commons</span></figcaption>
+        </figure>
+          <p>Nouvel's practice had used a related idea before — a coloured, layered skin that changes with the angle of view — but never at this scale, and never on a form this simple. The tower has no setbacks, no crown and no visible structure; the entire architectural argument is in the surface.</p>
+          <p>Nouvel spoke about the rock forms of Montserrat and about a geyser rising out of the ground. Barcelona reached for other comparisons immediately and has never let go of them.</p>
+        <figure class="fig">
+          <img src="./img/glories-2.webp" alt="Torre Glòries — Seen from below in late light, when the aluminium reads warm rather than blue.">
+          <figcaption>Seen from below in late light, when the aluminium reads warm rather than blue. <span class="cr">Photo <a href="https://commons.wikimedia.org/wiki/File:Torre_Agbar_Barcelona_2015.jpg" rel="noopener">Bjørn Erik Pedersen</a> · CC BY-SA 4.0 · Wikimedia Commons</span></figcaption>
+        </figure>
+          <h3>After dark</h3>
+          <p>Around 4,500 LED devices are set behind the skin, letting the whole surface be lit and animated at night. It is 144 metres over 34 floors — the third-tallest building in the city, and comfortably the most conspicuous.</p>
+        <figure class="fig">
+          <img src="./img/glories-3.webp" alt="Torre Glòries — Lit at night, the state most people picture when the tower is mentioned.">
+          <figcaption>Lit at night, the state most people picture when the tower is mentioned. <span class="cr">Photo <a href="https://commons.wikimedia.org/wiki/File:Barcelona_March_2015-2b.jpg" rel="noopener">Alvesgaspar</a> · CC0 · Wikimedia Commons</span></figcaption>
+        </figure>
+          <p>It stood empty for years after Agbar left, and a plan to convert it into a hotel collapsed. A viewing deck finally opened at the top in 2022, which means the tower most people photograph from the roundabout can now be looked out of as well as at.</p>
+          <div class="saddle"><b>Seeing it</b><span>It stands on the Glòries roundabout and is visible from every approach. Come back after dark if you can.</span></div>
+        </article>
+      </div>
+      <footer class="modal__foot">
+        <a class="btn" href="https://www.google.com/maps/dir/?api=1&amp;destination=Torre%20Gl%C3%B2ries%2C%20Barcelona&amp;travelmode=driving" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 1 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.6"/></svg> Directions</a>
+        <button type="button" class="btn btn--ghost" data-close>Close</button>
+      </footer>
+    </div>
+  </dialog>
+  </div><!--/modals-->
+
+<script>
+  (function () {
+    var dlgs = Array.prototype.slice.call(document.querySelectorAll('dialog.modal'));
+    var lastFocus = null;
+
+    document.addEventListener('click', function (e) {
+      var opener = e.target.closest('[data-modal]');
+      if (opener) {
+        var d = document.getElementById(opener.getAttribute('data-modal'));
+        if (!d) return;
+        lastFocus = opener;
+        if (typeof d.showModal === 'function') { d.showModal(); }
+        else { d.setAttribute('open', ''); }         /* very old browsers */
+        var scroller = d.querySelector('.modal__scroll');
+        if (scroller) { scroller.scrollTop = 0; }
+        var g = d.querySelector('.gal');
+        if (g) { g.scrollLeft = 0; }
+        return;
+      }
+      var closer = e.target.closest('[data-close]');
+      if (closer) {
+        var dd = closer.closest('dialog');
+        if (dd) { dd.close ? dd.close() : dd.removeAttribute('open'); }
+      }
+    });
+
+    dlgs.forEach(function (d) {
+      /* click on the backdrop area closes */
+      d.addEventListener('click', function (e) { if (e.target === d) { d.close(); } });
+      d.addEventListener('close', function () {
+        if (lastFocus) { lastFocus.focus(); lastFocus = null; }
+      });
+    });
+  })();
+</script>
+
+<script>
+  /* Belt and braces: if a media element cannot load its file directly — some
+     browsers are fussy about ranged media served from a service worker — pull
+     the bytes with fetch (which the cache answers happily offline) and hand the
+     element a blob instead. Runs only on failure, so it costs nothing normally. */
+  (function () {
+    var swapped = new WeakSet();
+    function rescue(a) {
+      if (swapped.has(a)) return;
+      swapped.add(a);
+      var src = a.getAttribute('src');
+      if (!src) return;
+      fetch(src).then(function (r) { return r.ok ? r.blob() : null; }).then(function (b) {
+        if (!b) return;
+        a.src = URL.createObjectURL(b);
+        a.load();
+      }).catch(function () {});
+    }
+    document.querySelectorAll('.player audio').forEach(function (a) {
+      /* 'stalled' fires readily on a slow connection, so it is deliberately not
+         a trigger — only a real error, or pressing play and getting nothing. */
+      a.addEventListener('error', function () { rescue(a); });
+      a.addEventListener('play', function () {
+        setTimeout(function () { if (a.readyState === 0) rescue(a); }, 3000);
+      });
+    });
+  })();
+</script>
+<script>
+  /* Pull the whole tour — photographs and narration — onto the device up front,
+     so a dead spot on Montjuic or in Barceloneta doesn't cost you the audio. */
+  (function () {
+    var box   = document.getElementById('offline');
+    var fill  = document.getElementById('offlineFill');
+    var label = document.getElementById('offlineLabel');
+    var note  = document.getElementById('offlineNote');
+    if (!('serviceWorker' in navigator) || !('caches' in window)) return;
+
+    navigator.serviceWorker.register('./sw.js').catch(function () {});
+
+    var CACHE = 'bcn-nine-stops-v2';
+    fetch('./assets.json').then(function (r) { return r.json(); }).then(function (list) {
+      return caches.open(CACHE).then(function (cache) {
+        var done = 0, total = list.length, queue = list.slice();
+        box.hidden = false;
+
+        function tick() {
+          done++;
+          fill.style.width = Math.round(done / total * 100) + '%';
+          label.textContent = 'Saving the tour to this device — ' + done + ' of ' + total;
+          if (done === total) {
+            box.classList.add('is-done');
+            label.textContent = 'Ready to use offline';
+            note.textContent = 'all photographs and narration are stored on this device';
+          }
+        }
+
+        function next() {
+          var url = queue.shift();
+          if (!url) return Promise.resolve();
+          return cache.match(url).then(function (hit) {
+            if (hit) { tick(); return next(); }
+            return fetch(url).then(function (res) {
+              if (res && res.ok) return cache.put(url, res.clone());
+            }).catch(function () {}).then(function () { tick(); return next(); });
+          });
+        }
+        var lanes = [];
+        for (var i = 0; i < 4; i++) { lanes.push(next()); }   /* 4 at a time */
+        return Promise.all(lanes);
+      });
+    }).catch(function () {});
+  })();
+</script>
+
+</body>
+</html>

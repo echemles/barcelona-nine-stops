@@ -1,0 +1,28 @@
+{
+  "name": "Barcelona in Nine Stops",
+  "short_name": "Nine Stops",
+  "description": "A nine-stop route through Barcelona's landmark architecture, with narrated audio at every stop.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#FCFBF7",
+  "theme_color": "#FCFBF7",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-180.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
