@@ -1,7 +1,7 @@
 {
-  "name": "Barcelona in Nine Stops",
-  "short_name": "Nine Stops",
-  "description": "A nine-stop route through Barcelona's landmark architecture, with narrated audio at every stop.",
+  "name": "Barcelona in Eleven Stops",
+  "short_name": "Eleven Stops",
+  "description": "An eleven-stop route through Barcelona's landmark architecture, beginning at the Sagrada Fam\u00edlia, with narrated audio for every stop and every leg between them.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

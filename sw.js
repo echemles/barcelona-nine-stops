@@ -1,5 +1,5 @@
 /* Cache-first for everything this tour needs, so it runs with no signal. */
-const CACHE = 'bcn-nine-stops-v2';
+const CACHE = 'bcn-nine-stops-v3';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './assets.json'];
 
 self.addEventListener('install', (e) => {
